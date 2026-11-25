@@ -9,7 +9,7 @@ This site hosts writeups from previous competitions and blog posts about things 
 
 ## Experience
 
-### DownUnderCTF Organizer
+### DownUnderCTF Organiser
 
 Developed forensics challenges for DownUnderCTF since 2025.
 
