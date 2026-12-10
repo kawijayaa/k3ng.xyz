@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import Motion from '../components/Motion.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -11,8 +12,9 @@ interface Props {
 
 const {
   title,
-  description = 'CTF writeups, digital forensics, and cyber security notes by k3ng.',
-  image,
+  description = 'CTF writeups, digital forensics, and cyber security notes by Muhammad Oka (k3ng).',
+  // Link preview image; pages without their own use the generated site card.
+  image = '/og/site.png',
 } = Astro.props;
 const pageTitle = title ? `${title} | k3ng.xyz` : 'k3ng.xyz';
 ---
@@ -24,44 +26,21 @@ const pageTitle = title ? `${title} | k3ng.xyz` : 'k3ng.xyz';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    <meta name="author" content="Muhammad Oka" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    {image && <meta property="og:image" content={new URL(image, Astro.site ?? Astro.url).href} />}
+    <meta property="og:image" content={new URL(image, Astro.site ?? Astro.url).href} />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75,700;75,800;100,600;100,700&family=Commissioner:wght@400;500;600;700&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <title>{pageTitle}</title>
-    <script is:inline>
-      let savedTheme;
-      try { savedTheme = localStorage.getItem('theme'); } catch {}
-      document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
-    </script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <Header />
     <slot />
     <Footer />
-    <script is:inline>
-      document.querySelector('.theme-toggle')?.addEventListener('click', () => {
-        const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        const updateTheme = () => {
-          document.documentElement.dataset.theme = theme;
-          try { localStorage.setItem('theme', theme); } catch {}
-          document.querySelector('.theme-toggle')?.setAttribute('aria-label', `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`);
-        };
-
-        if (document.startViewTransition) {
-          document.startViewTransition(updateTheme);
-          return;
-        }
-
-        document.documentElement.classList.add('theme-transition');
-        updateTheme();
-        setTimeout(() => document.documentElement.classList.remove('theme-transition'), 650);
-      });
-    </script>
+    <Motion />
   </body>
 </html>

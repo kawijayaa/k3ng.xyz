@@ -1,12 +1,13 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import WriteupList from '../../components/WriteupList.astro';
-import { cleanId } from '../../lib/content';
+import WriteupRows from '../../components/WriteupRows.astro';
+import NextStop from '../../components/NextStop.astro';
+import EventLine from '../../components/EventLine.astro';
+import { categories, challengesOf, cleanId, competitionFacts, readingTime, writeupPath } from '../../lib/content';
 
 export async function getStaticPaths() {
   return (await getCollection('writeups'))
-    .filter((entry) => cleanId(entry.id) !== 'index')
     .map((entry) => {
       const id = cleanId(entry.id);
       return {
@@ -20,29 +21,71 @@ const { entry } = Astro.props;
 const all = await getCollection('writeups');
 const id = cleanId(entry.id);
 const isCompetition = id.endsWith('/index');
-const parent = id.replace(/\/index$/, '');
-const children = all.filter((item) => {
-  const childId = cleanId(item.id);
-  return item.data.icon && childId.startsWith(`${parent}/`) && childId.split('/').length === parent.split('/').length + 1;
-});
 const competitions = all.filter((item) => cleanId(item.id).endsWith('/index'));
-const competition = competitions.find((item) => id.startsWith(cleanId(item.id).replace(/\/index$/, '')));
+const children = isCompetition ? challengesOf(all, entry) : [];
+const competition = competitions.find((item) => id.startsWith(`${cleanId(item.id).replace(/\/index$/, '')}/`));
+// On a challenge page: the other challenges of the same event, for "next stop" and the line.
+const siblings = !isCompetition && competition ? challengesOf(all, competition) : [];
+const position = siblings.findIndex((item) => item.id === entry.id);
+const next = siblings[position + 1];
 const { Content, headings } = await render(entry);
+const facts = competitionFacts(isCompetition ? entry.body : '');
+const hasFacts = Boolean(facts.place || facts.team);
 ---
 
 <ArticleLayout
   title={entry.data.title}
-  eyebrow={isCompetition ? 'Competition' : competition?.data.title ?? 'Writeup'}
+  description={entry.data.description}
+  image={`/og${writeupPath(entry)}.png`}
+  section={isCompetition ? 'Writeups' : competition?.data.title ?? 'Writeups'}
+  sectionHref={isCompetition || !competition ? '/writeups' : `/writeups/${cleanId(competition.id).replace(/\/index$/, '')}`}
   date={isCompetition ? entry.data.date : undefined}
   endDate={isCompetition ? entry.data.endDate : undefined}
-  headings={headings}
+  minutes={isCompetition ? undefined : readingTime(entry.body)}
+  category={entry.data.icon ? categories[entry.data.icon] : undefined}
   tags={entry.data.tags}
+  headings={headings}
+  tableOfContents={!isCompetition}
 >
+  {hasFacts && (
+    <dl class="event-facts" slot="aside">
+      {facts.place && (
+        <div>
+          <dt>Rank</dt>
+          <dd class="event-rank">{facts.place}{facts.field && <span> of {facts.field}</span>}</dd>
+        </div>
+      )}
+      {facts.team && (
+        <div>
+          <dt>Team</dt>
+          <dd>{facts.team}</dd>
+        </div>
+      )}
+    </dl>
+  )}
   <Content />
   {isCompetition && children.length > 0 && (
-    <section class="challenge-list" slot="archive">
-      <h2>Challenges</h2>
-      <WriteupList entries={children} competitions={competitions} />
+    <section class="challenge-list" slot="after" data-pagefind-ignore>
+      <div class="archive-head">
+        <h2>{children.length} {children.length === 1 ? 'challenge' : 'challenges'}</h2>
+      </div>
+      <WriteupRows entries={children} competitions={competitions} showEvent={false} />
     </section>
+  )}
+  {competition && siblings.length > 0 && (
+    <div class="article-end" slot="after" data-pagefind-ignore>
+      {next ? (
+        <NextStop href={writeupPath(next)} label="Next stop" title={next.data.title} />
+      ) : (
+        <NextStop href={writeupPath(competition)} label="End of the line" title={competition.data.title} />
+      )}
+      {siblings.length > 1 && (
+        <EventLine
+          title={competition.data.title}
+          href={writeupPath(competition)}
+          stops={siblings.map((item) => ({ title: item.data.title, href: writeupPath(item), here: item.id === entry.id }))}
+        />
+      )}
+    </div>
   )}
 </ArticleLayout>

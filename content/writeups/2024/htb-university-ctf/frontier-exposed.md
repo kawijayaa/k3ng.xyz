@@ -1,7 +1,7 @@
 ---
 title: Frontier Exposed
 icon: Fingerprint
-tags: [directory-listing, bash-history, credential-exposure, command-and-control, base64]
+tags: [log-analysis, command-and-control]
 ---
 
 ### Challenge Description

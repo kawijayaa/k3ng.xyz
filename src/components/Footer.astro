@@ -1,1 +1,16 @@
-<footer class="site-footer"><div><a class="footer-brand" href="/">k3ng<span>.xyz</span></a><span>© {new Date().getFullYear()}</span></div></footer>
+---
+const socials = [
+  { href: 'https://github.com/kawijayaa', label: 'GitHub' },
+  { href: 'https://linkedin.com/in/muhammadoka', label: 'LinkedIn' },
+];
+---
+
+<footer class="site-footer">
+  <div class="wrap site-footer-row">
+    <a class="wordmark" href="/">k3ng.xyz</a>
+    <span class="footer-links">
+      {socials.map(({ href, label }) => <a href={href} target="_blank" rel="noreferrer">{label}</a>)}
+    </span>
+    <span>© {new Date().getFullYear()}</span>
+  </div>
+</footer>

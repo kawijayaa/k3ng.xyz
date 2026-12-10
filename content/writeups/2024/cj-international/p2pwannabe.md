@@ -1,7 +1,7 @@
 ---
 title: P2PWannabe
 icon: Fingerprint
-tags: [pcap-analysis, protocol-reversing, zlib, ocr, png]
+tags: [network-forensics, reverse-engineering, file-recovery, file-formats]
 ---
 
 ### Challenge Description

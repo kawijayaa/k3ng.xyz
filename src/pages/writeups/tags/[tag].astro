@@ -1,0 +1,27 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import WriteupRows from '../../../components/WriteupRows.astro';
+import { challengesByEvent, cleanId, tagCounts } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const all = await getCollection('writeups');
+  return tagCounts(all).map(([tag]) => ({ params: { tag } }));
+}
+
+const { tag } = Astro.params;
+const all = await getCollection('writeups');
+const competitions = all.filter((item) => cleanId(item.id).endsWith('/index'));
+const entries = challengesByEvent(all).filter((item) => item.data.tags?.includes(tag));
+---
+
+<BaseLayout title={`Tagged ${tag}`} description={`Writeups for challenges tagged ${tag}.`}>
+  <main id="main-content" class="wrap listing">
+    <h1 class="page-title tag-title">{tag}</h1>
+    <div class="archive-head">
+      <h2>{entries.length} {entries.length === 1 ? 'challenge' : 'challenges'}</h2>
+      <a class="all-tags" href="/writeups/tags">All tags</a>
+    </div>
+    <WriteupRows entries={entries} competitions={competitions} />
+  </main>
+</BaseLayout>

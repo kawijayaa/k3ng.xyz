@@ -1,7 +1,7 @@
 ---
 title: give me
 icon: Binary
-tags: [buffer-overflow, stack-variable-overwrite, ghidra, pwntools]
+tags: [buffer-overflow, reverse-engineering]
 ---
 
 ### Challenge Description

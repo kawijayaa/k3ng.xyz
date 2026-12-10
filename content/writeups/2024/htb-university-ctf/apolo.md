@@ -1,7 +1,7 @@
 ---
 title: Apolo
 icon: Server
-tags: [flowise, authentication-bypass, mongodb, rclone, symlink-attack]
+tags: [auth-bypass, rce, privilege-escalation]
 ---
 
 ### Challenge Description

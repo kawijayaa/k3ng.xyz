@@ -1,0 +1,66 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { categories, cleanId, formatShortDate, tagPath, writeupPath } from '../lib/content';
+
+interface Props {
+  entries: CollectionEntry<'writeups'>[];
+  competitions: CollectionEntry<'writeups'>[];
+  // The archive shows date and event; a competition page only needs challenge details.
+  showEvent?: boolean;
+}
+
+const { entries, competitions, showEvent = true } = Astro.props;
+const competitionFor = (entry: CollectionEntry<'writeups'>) => {
+  const parent = cleanId(entry.id).split('/').slice(0, -1).join('/');
+  return competitions.find((item) => cleanId(item.id) === `${parent}/index`);
+};
+
+// Each event is drawn as a line, its challenges as stops. Neighbouring rows from
+// the same event share the line; the event name and date only show on the first.
+const rows = entries.map((entry) => ({ entry, competition: competitionFor(entry) }));
+const stopClass = (index: number) => {
+  const same = (other?: (typeof rows)[number]) => other?.competition === rows[index].competition;
+  const first = !same(rows[index - 1]);
+  const last = !same(rows[index + 1]);
+  return [first ? 'first' : 'cont', last && 'last'];
+};
+---
+
+<div class:list={['writeup-rows', !showEvent && 'without-event']}>
+  {rows.map(({ entry, competition }, index) => {
+    const category = categories[entry.data.icon ?? 'Fingerprint'];
+    const classes = stopClass(index);
+    return (
+      // The challenge link stretches over the whole row; the event name on an
+      // event's first row is its own link to the competition page, layered above.
+      <div
+        class:list={['writeup-row', ...classes]}
+        data-cat={category.key}
+        data-event={competition ? cleanId(competition.id) : ''}
+        data-event-href={competition ? writeupPath(competition) : ''}
+      >
+        {showEvent && (
+          // Date and event are table columns on wide screens and one line of text on phones.
+          <span class="writeup-meta">
+            <span class="writeup-date">{competition?.data.date ? formatShortDate(competition.data.date) : ''}</span>
+            {classes[0] === 'first' && competition ? (
+              <a class="writeup-event" href={writeupPath(competition)}>{competition.data.title}</a>
+            ) : (
+              <span class="writeup-event">{competition?.data.title}</span>
+            )}
+          </span>
+        )}
+        <span class="stop" aria-hidden="true"></span>
+        <a class="writeup-title" href={writeupPath(entry)}>{entry.data.title}</a>
+        {!showEvent && (
+          <span class="writeup-tags">
+            {entry.data.tags?.map((tag, position) => (
+              <>{position > 0 && ', '}<a href={tagPath(tag)}>{tag}</a></>
+            ))}
+          </span>
+        )}
+        <span class="writeup-category"><i class:list={['swatch', `cat-${category.key}`]} aria-hidden="true">{category.letter}</i><span class="cat-name">{category.name}</span></span>
+      </div>
+    );
+  })}
+</div>

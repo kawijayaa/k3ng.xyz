@@ -1,0 +1,80 @@
+---
+import { categories } from '../lib/content';
+---
+
+<ul class="category-key" aria-label="Filter by category">
+  {Object.values(categories).map(({ name, key, letter }) => (
+    <li class={`key-${key}`}>
+      <button type="button" aria-pressed="false" data-cat={key} data-name={name}>
+        <i class:list={['swatch', `cat-${key}`]} aria-hidden="true">{letter}</i><span>{name}</span>
+      </button>
+    </li>
+  ))}
+</ul>
+
+<script>
+  // Clicking a category keeps only its challenges (click again for all). The choice is kept in the
+  // URL (?cat=forensics) so a filtered list can be linked to.
+  const key = document.querySelector<HTMLElement>('.category-key');
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.category-key button')];
+  const heading = document.querySelector<HTMLElement>('.archive-head h2');
+  const allText = heading?.textContent ?? '';
+  const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
+
+  // Only an event's first visible stop names the event and links to it.
+  const setEvent = (row: HTMLElement, first: boolean) => {
+    const current = row.querySelector('.writeup-event');
+    const href = row.dataset.eventHref;
+    if (!current || !href || first === (current.tagName === 'A')) return;
+    const next = document.createElement(first ? 'a' : 'span');
+    next.className = 'writeup-event';
+    next.textContent = current.textContent;
+    if (next instanceof HTMLAnchorElement) next.href = href;
+    current.replaceWith(next);
+  };
+
+  const apply = (cat: string | null) => {
+    const button = buttons.find((item) => item.dataset.cat === cat);
+    if (!button) cat = null;
+    buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+    key?.classList.toggle('filtering', Boolean(cat));
+
+    let challenges = 0;
+    const events = new Set<string>();
+    for (const list of document.querySelectorAll<HTMLElement>('.writeup-rows')) {
+      const rows = [...list.querySelectorAll<HTMLElement>('.writeup-row')];
+      rows.forEach((row) => (row.hidden = Boolean(cat) && row.dataset.cat !== cat));
+      // Redraw the lines over the rows that are left.
+      const shown = rows.filter((row) => !row.hidden);
+      shown.forEach((row, index) => {
+        const first = shown[index - 1]?.dataset.event !== row.dataset.event;
+        row.classList.toggle('first', first);
+        row.classList.toggle('cont', !first);
+        row.classList.toggle('last', shown[index + 1]?.dataset.event !== row.dataset.event);
+        setEvent(row, first);
+        events.add(row.dataset.event ?? '');
+      });
+      challenges += shown.length;
+      const year = list.closest<HTMLElement>('.archive-year');
+      if (year) year.hidden = shown.length === 0;
+    }
+    if (heading) {
+      heading.textContent = button
+        ? `${plural(challenges, `${button.dataset.name} challenge`)}, ${plural(events.size, 'event')}`
+        : allText;
+    }
+
+    const url = new URL(location.href);
+    if (cat) url.searchParams.set('cat', cat);
+    else url.searchParams.delete('cat');
+    history.replaceState(history.state, '', url);
+  };
+
+  buttons.forEach((button) =>
+    button.addEventListener('click', () =>
+      apply(button.getAttribute('aria-pressed') === 'true' ? null : (button.dataset.cat ?? null)),
+    ),
+  );
+  const initial = new URLSearchParams(location.search).get('cat');
+  if (initial) apply(initial);
+</script>

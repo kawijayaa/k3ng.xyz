@@ -1,7 +1,7 @@
 ---
 title: Mephistopheles
 icon: Fingerprint
-tags: [sysmon, windows-event-logs, splunk, nsis, malware-analysis]
+tags: [log-analysis, malware-analysis]
 ---
 
 ### Challenge Description

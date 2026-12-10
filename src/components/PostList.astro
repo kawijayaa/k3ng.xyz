@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { cleanId, formatShortDate } from '../lib/content';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+  // Total number of posts. If the list is cut short, the line runs on past the last stop.
+  total: number;
+}
+
+const { posts, total } = Astro.props;
+// Posts are stops on one line, newest first; the ends are solid terminals.
+const stopClass = (index: number) => [index === 0 ? 'first' : 'cont', index === total - 1 && 'last'];
+---
+
+<div class="post-list-wrap">
+  <ol class="post-list">
+    {posts.map((post, index) => (
+      <li>
+        <a class:list={['post-row', ...stopClass(index)]} href={`/blog/${cleanId(post.id)}`} data-preview={index}>
+          <time datetime={post.data.date.toISOString()}>{formatShortDate(post.data.date)}</time>
+          <span class="stop" aria-hidden="true"></span>
+          <span class="post-title">{post.data.title}</span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  {/* The thumbnail of the newest post, swapped for whichever post is hovered or focused. */}
+  <figure class="post-preview" aria-hidden="true">
+    {posts.map((post, index) => (
+      <img class:list={{ shown: index === 0 }} src={post.data.thumbnail} alt="" width="320" height="180" loading={index === 0 ? 'eager' : 'lazy'} />
+    ))}
+  </figure>
+</div>
+
+<script>
+  for (const wrap of document.querySelectorAll('.post-list-wrap')) {
+    const images = [...wrap.querySelectorAll('.post-preview img')];
+    const show = (event: Event) => {
+      const index = Number((event.currentTarget as HTMLElement).dataset.preview);
+      images.forEach((image, position) => image.classList.toggle('shown', position === index));
+    };
+    for (const row of wrap.querySelectorAll<HTMLElement>('.post-row')) {
+      row.addEventListener('mouseenter', show);
+      row.addEventListener('focus', show);
+    }
+  }
+</script>

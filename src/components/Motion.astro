@@ -1,0 +1,156 @@
+---
+// Page-level motion: transitions, scroll reveals and split-flap numbers.
+// Small hover/underline motion lives in global.css. Everything is off under prefers-reduced-motion.
+---
+
+<style is:global>
+  /* 1. Page transitions: crossfade between pages; the header stays put. */
+  @view-transition { navigation: auto; }
+  .site-header { view-transition-name: site-header; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
+
+  /* 2. Header rule is ruled across the page on the first visit of a session. */
+  .motion.first-visit .site-header-row { position: relative; border-bottom-color: transparent; }
+  .motion.first-visit .site-header-row::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 6px;
+    background: var(--text);
+    transform-origin: 0 50%;
+    animation: rule-in 700ms cubic-bezier(.7, 0, .2, 1) both;
+  }
+  @keyframes rule-in { from { transform: scaleX(0); } }
+
+  /* 3. The full stop on big titles is stamped in after the word. */
+  .title-stop { display: inline-block; }
+  .motion .title-stop { animation: stamp 260ms 380ms cubic-bezier(.2, 1.6, .4, 1) both; }
+  @keyframes stamp { from { opacity: 0; transform: scale(1.8); } }
+
+  /* 4. The thick rule under listing heads draws in as it scrolls into view. */
+  .motion .archive-head.reveal {
+    border-color: transparent;
+    background: linear-gradient(var(--text), var(--text)) no-repeat 0 100% / 0 6px;
+    transition: background-size 600ms cubic-bezier(.7, 0, .2, 1);
+  }
+  .motion .archive-head.reveal.in { background-size: 100% 6px; }
+
+  /* 5. About rows get the same hover wipe as posts and writeups. */
+  .profile-entry {
+    background: linear-gradient(var(--text), var(--text)) no-repeat 0 0 / 0 100%;
+    transition: background-size 220ms cubic-bezier(.2, .7, .2, 1), color 120ms;
+  }
+  .profile-entry:hover { background-size: 100% 100%; color: var(--bg); }
+  .profile-entry:hover :is(h3, .entry-year, .entry-rank, .entry-date, .entry-body p) { color: inherit; }
+
+  /* 6. Reading progress on posts and writeups (browsers with scroll-driven animations). */
+  @supports (animation-timeline: scroll()) {
+    body:has(.article .prose)::before {
+      content: '';
+      position: fixed;
+      z-index: 60;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--field);
+      transform-origin: 0 50%;
+      /* Longhands: the CSS minifier drops the shorthand + timeline pair. */
+      animation-name: progress;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
+
+  /* 7. Split-flap digits (see script): fixed width so the line doesn't jitter. */
+  .flap { display: inline-block; min-width: .62em; text-align: center; }
+
+  @media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const root = document.documentElement;
+    root.classList.add('motion');
+
+    try {
+      if (!sessionStorage.getItem('visited')) {
+        root.classList.add('first-visit');
+        sessionStorage.setItem('visited', '1');
+      }
+    } catch {}
+
+    // 3. Wrap the trailing full stop of big titles.
+    document.querySelectorAll('.page-title, .hero-name').forEach((title) => {
+      const node = title.lastChild;
+      if (node?.nodeType === 3 && node.textContent.endsWith('.')) {
+        node.textContent = node.textContent.slice(0, -1);
+        const stop = document.createElement('span');
+        stop.className = 'title-stop';
+        stop.textContent = '.';
+        title.append(stop);
+      }
+    });
+
+    // 7. Split-flap: digits cycle briefly before settling, like a departure board.
+    const flap = (element) => {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      let delay = 0;
+      let pending = 0;
+      const settle = () => {
+        if (--pending > 0) return;
+        // Put plain text back so screen readers read "21", not "2 1".
+        element.querySelectorAll('.flap').forEach((span) => span.replaceWith(span.textContent));
+        element.normalize();
+      };
+      for (const node of nodes) {
+        if (!/\d/.test(node.textContent)) continue;
+        const fragment = document.createDocumentFragment();
+        for (const char of node.textContent) {
+          if (!/\d/.test(char)) { fragment.append(char); continue; }
+          const span = document.createElement('span');
+          span.className = 'flap';
+          span.textContent = char;
+          fragment.append(span);
+          const target = char;
+          const flips = 6 + Math.floor(delay / 2);
+          let count = 0;
+          pending++;
+          setTimeout(() => {
+            const timer = setInterval(() => {
+              count++;
+              span.textContent = count >= flips ? target : String(Math.floor(Math.random() * 10));
+              if (count >= flips) { clearInterval(timer); settle(); }
+            }, 45);
+          }, delay * 30);
+          delay++;
+        }
+        node.replaceWith(fragment);
+      }
+    };
+
+    // 4 + 7. Draw rules and run split-flaps as elements scroll into view.
+    const reveal = document.querySelectorAll('.archive-head');
+    reveal.forEach((element) => element.classList.add('reveal'));
+    const flaps = new Set(document.querySelectorAll('.archive-head h2, .archive-year h3, .entry-place'));
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const passed = entry.boundingClientRect.bottom < 0;
+        if (!entry.isIntersecting && !passed) continue;
+        entry.target.classList.add('in');
+        if (flaps.has(entry.target) && !passed) flap(entry.target);
+        observer.unobserve(entry.target);
+      }
+    }, { rootMargin: '0px 0px -15% 0px' });
+    [...reveal, ...flaps].forEach((element) => observer.observe(element));
+  })();
+</script>

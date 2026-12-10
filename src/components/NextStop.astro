@@ -1,0 +1,20 @@
+---
+import Arrow from './Arrow.astro';
+
+// A station sign at the end of an article pointing to where to go next.
+interface Props {
+  href: string;
+  label: string;
+  title: string;
+}
+
+const { href, label, title } = Astro.props;
+---
+
+<a class="next-stop sign" href={href}>
+  <span>
+    <small>{label}</small>
+    <strong>{title}</strong>
+  </span>
+  <Arrow class="next-arrow" />
+</a>

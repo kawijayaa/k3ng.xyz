@@ -1,7 +1,7 @@
 ---
 title: Lost Progress
 icon: Fingerprint
-tags: [memory-forensics, volatility, process-memory, gimp, raw-image-recovery]
+tags: [memory-forensics, file-recovery]
 ---
 
 ### Challenge Description

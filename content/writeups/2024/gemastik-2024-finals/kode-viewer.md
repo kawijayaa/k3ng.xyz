@@ -1,7 +1,7 @@
 ---
 title: kode-viewer
 icon: Globe
-tags: [nestjs, redis, mass-assignment, key-collision, session-forgery]
+tags: [auth-bypass, redis]
 ---
 
 ### Description

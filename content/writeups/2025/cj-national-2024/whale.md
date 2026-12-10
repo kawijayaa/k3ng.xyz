@@ -1,7 +1,7 @@
 ---
 title: Whale
 icon: Fingerprint
-tags: [docker-forensics, buildkit, overlayfs, container-logs, aes-ecb]
+tags: [docker, log-analysis, cryptography]
 ---
 
 ### Challenge Description

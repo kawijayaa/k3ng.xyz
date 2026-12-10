@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import { formatLongDate, tagPath } from '../lib/content';
 
 interface Heading {
   depth: number;
@@ -10,57 +11,146 @@ interface Heading {
 interface Props {
   title: string;
   description?: string;
+  showDescription?: boolean;
   image?: string;
-  eyebrow?: string;
+  section?: string;
+  sectionHref?: string;
   date?: Date;
   endDate?: Date;
+  minutes?: number;
+  category?: { name: string; key: string; letter: string };
+  tags?: string[];
   tableOfContents?: boolean;
   headings?: Heading[];
-  tags?: string[];
 }
 
-const { title, description, image, eyebrow, date, endDate, tableOfContents = true, headings = [], tags = [] } = Astro.props;
-const toc = headings.filter(({ depth }) => depth === 1 || depth === 2);
-const formatDate = (value: Date) => value.toLocaleDateString('en', {
-  year: 'numeric',
-  month: 'long',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
+const {
+  title,
+  description,
+  showDescription = true,
+  image,
+  section,
+  sectionHref,
+  date,
+  endDate,
+  minutes,
+  category,
+  tags = [],
+  tableOfContents = true,
+  headings = [],
+} = Astro.props;
+// The shallowest heading level on the page is the top of the contents, one level below it is nested
+// (posts start at #, writeups at ###).
+const top = Math.min(...headings.map(({ depth }) => depth));
+const toc = headings.filter(({ depth }) => depth <= top + 1);
+const hasToc = tableOfContents && toc.length > 1;
 ---
 
 <BaseLayout title={title} description={description} image={image}>
-  <main id="main-content" class:list={['article-shell', tableOfContents && 'has-toc']}>
-    <article>
-      <header class="article-header">
-        {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-        <h1>{title}</h1>
-        {description && <p class="article-description">{description}</p>}
+  <main id="main-content" class="wrap article" data-pagefind-body>
+    <header class="article-head">
+      <h1 class:list={{ 'long-title': title.length > 48 }}>{title}</h1>
+      {showDescription && description && <p class="article-lead">{description}</p>}
+      <div class="article-meta">
+        {section && (sectionHref ? <a class="meta-section" href={sectionHref} data-pagefind-meta="section">{section}</a> : <span class="meta-section" data-pagefind-meta="section">{section}</span>)}
         {date && (
-          <time datetime={date.toISOString()}>
-            {formatDate(date)}{endDate && ` - ${formatDate(endDate)}`}
-          </time>
+          <time datetime={date.toISOString()}>{formatLongDate(date)}{endDate && ` – ${formatLongDate(endDate)}`}</time>
         )}
+        {minutes && <span>{minutes} min read</span>}
+        {category && <span><i class:list={['swatch', `cat-${category.key}`]} aria-hidden="true">{category.letter}</i>{category.name}</span>}
         {tags.length > 0 && (
-          <ul class="article-tags" aria-label="Article tags">
-            {tags.map((tag) => <li>{tag}</li>)}
-          </ul>
+          <span class="meta-tags">
+            {tags.map((tag, position) => <>{position > 0 && ', '}<a href={tagPath(tag)}>{tag}</a></>)}
+          </span>
         )}
-      </header>
-      <div class="prose">
-        <slot />
       </div>
-      <slot name="archive" />
-    </article>
-    {tableOfContents && (
-      <aside class="toc" aria-label="On this page">
-        <p>On this page</p>
-        <ol>
-          {toc.map((heading) => (
-            <li class:list={{ nested: heading.depth === 2 }}><a href={`#${heading.slug}`}>{heading.text}</a></li>
-          ))}
-        </ol>
-      </aside>
-    )}
+    </header>
+    <div class="article-body">
+      {!hasToc && <slot name="aside" />}
+      {hasToc && (
+        <nav class="toc" aria-label="Contents" data-pagefind-ignore>
+          <p>Contents</p>
+          <ol>
+            {toc.map((heading) => (
+              <li class:list={{ nested: heading.depth > top }}>
+                <a href={`#${heading.slug}`}>{heading.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <article class="prose">
+        <slot />
+      </article>
+    </div>
+    <slot name="after" />
   </main>
+  <script>
+    // A copy button on every code block. The block is wrapped so the button stays put when the code scrolls sideways.
+    for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+      const block = document.createElement('div');
+      block.className = 'code-block';
+      pre.replaceWith(block);
+      block.append(pre);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-code';
+      button.textContent = 'Copy';
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText((pre.querySelector('code') ?? pre).innerText.replace(/\n$/, ''));
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Press Ctrl+C';
+          getSelection()?.selectAllChildren(pre);
+        }
+        setTimeout(() => (button.textContent = 'Copy'), 1600);
+      });
+      block.append(button);
+    }
+  </script>
+  {hasToc && (
+    <script>
+      // Mark the section being read as the current stop on the Contents line.
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+      const targets = links.map((link) => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+      const toc = document.querySelector<HTMLElement>('.toc');
+      let ticking = false;
+      let shown = -1;
+      const update = () => {
+        ticking = false;
+        const line = innerHeight * 0.25;
+        let current = 0;
+        targets.forEach((target, index) => {
+          if (target && target.getBoundingClientRect().top <= line) current = index;
+        });
+        if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) {
+          // At the very bottom, the last section is the one being read even if its heading never reached the line.
+          const lastVisible = targets.findLastIndex((target) => target && target.getBoundingClientRect().top < innerHeight);
+          current = Math.max(current, lastVisible);
+        }
+        links.forEach((link, index) => {
+          link.parentElement?.classList.toggle('here', index === current);
+          if (index === current) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+        // A long list scrolls by itself; keep the current stop in view (without moving the page).
+        const item = links[current]?.parentElement;
+        if (toc && item && current !== shown && toc.scrollHeight > toc.clientHeight) {
+          const top = item.getBoundingClientRect().top - toc.getBoundingClientRect().top + toc.scrollTop;
+          if (top < toc.scrollTop + 40 || top + item.offsetHeight > toc.scrollTop + toc.clientHeight - 40) {
+            toc.scrollTo({ top: top - toc.clientHeight / 3, behavior: shown < 0 ? 'instant' : 'smooth' });
+          }
+        }
+        shown = current;
+      };
+      const schedule = () => {
+        if (!ticking) requestAnimationFrame(update);
+        ticking = true;
+      };
+      addEventListener('scroll', schedule, { passive: true });
+      addEventListener('resize', schedule);
+      update();
+    </script>
+  )}
 </BaseLayout>

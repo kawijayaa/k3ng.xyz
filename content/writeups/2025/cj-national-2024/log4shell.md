@@ -1,7 +1,7 @@
 ---
 title: Log4Shell
 icon: Fingerprint
-tags: [log4shell, pcap-analysis, ldap, java-deobfuscation, aes-ecb]
+tags: [network-forensics, malware-analysis, cryptography]
 ---
 
 ### Challenge Description

@@ -1,7 +1,7 @@
 ---
 title: Wanter Alive
 icon: Fingerprint
-tags: [hta, vbscript, powershell, base64, malware-deobfuscation]
+tags: [malware-analysis, powershell]
 ---
 
 ### Challenge Description

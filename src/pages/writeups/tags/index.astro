@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { tagCounts, tagPath } from '../../../lib/content';
+
+const tags = tagCounts(await getCollection('writeups'));
+---
+
+<BaseLayout title="Tags" description="Every tag used in the writeups.">
+  <main id="main-content" class="wrap listing">
+    <h1 class="page-title">Tags.</h1>
+    <div class="archive-head">
+      <h2>{tags.length} tags</h2>
+    </div>
+    <ul class="tag-list">
+      {tags.map(([tag, count]) => (
+        <li><a href={tagPath(tag)}><span>{tag}</span><span class="tag-count">{count}</span></a></li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>

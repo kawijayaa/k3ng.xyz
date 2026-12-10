@@ -1,7 +1,7 @@
 ---
 title: Armaxis
 icon: Globe
-tags: [password-reset-abuse, command-injection, markdown, node.js, mailhog]
+tags: [auth-bypass, rce]
 ---
 
 ### Challenge Description

@@ -1,7 +1,7 @@
 ---
 title: Following Protocol
 icon: Globe
-tags: [ssrf, redis, nginx, path-traversal, aes-cbc]
+tags: [ssrf, redis, file-read, cryptography]
 ---
 
 ### Challenge Description

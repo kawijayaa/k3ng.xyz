@@ -1,7 +1,7 @@
 ---
 title: Books Gallery
 icon: Globe
-tags: [go, mysql, union-based-sql-injection, blacklist-bypass, load-file]
+tags: [sql-injection, file-read]
 ---
 
 ### Challenge Description

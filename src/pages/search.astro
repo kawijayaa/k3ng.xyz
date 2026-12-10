@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Search" description="Search the blog posts and writeups.">
+  <main id="main-content" class="wrap listing">
+    <h1 class="page-title">Search.</h1>
+    <form class="search-form" role="search" action="/search">
+      <label class="visually-hidden" for="search-input">Search posts and writeups</label>
+      <input id="search-input" class="search-input" type="search" name="q" placeholder="Volatility, sqli, splunk…" autocomplete="off" spellcheck="false" />
+    </form>
+    <p class="search-status" aria-live="polite"></p>
+    <ol class="search-results"></ol>
+  </main>
+</BaseLayout>
+
+<script is:inline type="module">
+  // Pagefind builds its index from the finished site, so it only exists after `npm run build`.
+  // This script is left unbundled so the browser loads Pagefind's own file at run time.
+  const input = document.querySelector('#search-input');
+  const status = document.querySelector('.search-status');
+  const list = document.querySelector('.search-results');
+  let pagefind;
+  const load = () =>
+    (pagefind ??= import('/pagefind/pagefind.js')
+      .then(async (module) => (await module.init(), module))
+      .catch(() => null));
+
+  const row = ({ url, excerpt, meta }) => {
+    const item = document.createElement('li');
+    const link = document.createElement('a');
+    link.className = 'search-result';
+    link.href = url;
+    const section = document.createElement('span');
+    section.className = 'search-section';
+    section.textContent = meta.section ?? '';
+    const title = document.createElement('strong');
+    title.textContent = meta.title ?? url;
+    const text = document.createElement('span');
+    text.className = 'search-excerpt';
+    text.innerHTML = excerpt; // Pagefind escapes the page text and only adds <mark> around matches.
+    link.append(section, title, text);
+    item.append(link);
+    return item;
+  };
+
+  const search = async (query) => {
+    const url = new URL(location.href);
+    if (query) url.searchParams.set('q', query);
+    else url.searchParams.delete('q');
+    history.replaceState(history.state, '', url);
+    if (!query.trim()) {
+      list.replaceChildren();
+      status.textContent = '';
+      return;
+    }
+    const engine = await load();
+    if (!engine) {
+      status.textContent = 'Search works on the built site (npm run build, then npm run preview).';
+      return;
+    }
+    const found = await engine.debouncedSearch(query);
+    if (!found) return; // A newer search replaced this one.
+    const results = await Promise.all(found.results.slice(0, 20).map((result) => result.data()));
+    const count = found.results.length;
+    status.textContent = count === 0 ? 'Nothing found.' : `${count} ${count === 1 ? 'result' : 'results'}`;
+    list.replaceChildren(...results.map(row));
+  };
+
+  input.closest('form')?.addEventListener('submit', (event) => event.preventDefault());
+  input.addEventListener('input', () => search(input.value));
+  input.value = new URLSearchParams(location.search).get('q') ?? '';
+  if (input.value) search(input.value);
+  input.focus();
+</script>

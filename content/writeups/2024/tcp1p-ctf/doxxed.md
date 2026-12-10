@@ -1,7 +1,7 @@
 ---
 title: doxxed
 icon: Fingerprint
-tags: [git, github, commit-recovery, docker-layers, ghidra]
+tags: [git, docker, reverse-engineering]
 ---
 
 ### Challenge Description

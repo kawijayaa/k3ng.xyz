@@ -1,7 +1,7 @@
 ---
 title: Sleeper
 icon: Fingerprint
-tags: [powershell, dnspy, pcap-analysis, aes-cbc, screen-capture]
+tags: [network-forensics, malware-analysis, reverse-engineering, powershell, cryptography]
 ---
 
 ### Description

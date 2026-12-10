@@ -1,0 +1,26 @@
+---
+// The challenges of one event drawn as a line, with the current one marked.
+interface Props {
+  title: string;
+  href: string;
+  stops: { title: string; href: string; here: boolean }[];
+}
+
+const { title, href, stops } = Astro.props;
+---
+
+<nav class="event-line" aria-label={`Challenges in ${title}`}>
+  <a class="event-line-title" href={href}>{title}</a>
+  <ol>
+    {stops.map((stop) => (
+      <li class:list={{ here: stop.here }}>
+        <i aria-hidden="true"></i>
+        {stop.here ? (
+          <span aria-current="page">{stop.title}<small>You are here</small></span>
+        ) : (
+          <a href={stop.href}>{stop.title}</a>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

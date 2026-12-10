@@ -1,11 +1,11 @@
 ---
-title: About me
+title: About
 description: DFIR enthusiast and CTF challenge author.
 ---
 
-Hello! I am k3ng, an Indonesian CTF player and cyber security graduate from the University of Queensland. I have participated in CTFs since 2022 and mainly play the Forensics category. I also create challenges from time to time.
+G’day, I’m Muhammad Oka, or k3ng in the digital world. I’m a cyber security graduate from the University of Queensland, originally from Indonesia, and I’ve been playing CTFs since 2022, mostly in forensics.
 
-This site hosts writeups from previous competitions and blog posts about things that interest me in cyber security, particularly forensics and threat hunting.
+These days I also write forensics challenges for events like DownUnderCTF and CrikeyCon, and I recently passed the HTB Certified Defensive Security Analyst exam. This site is where I keep my CTF writeups and the occasional blog post about forensics and threat hunting.
 
 ## Experience
 
@@ -35,15 +35,23 @@ Developed challenges for the competition's qualification round.
 
 ## Achievements
 
-### HackTheBox University CTF 2025 · 4th Place
+### AISA Queensland Tech Skills CTF · Winner · Nov 2026
+
+Took first place in the CTF run by F5 at AISA Queensland’s fourth Tech Skills event of 2026, hosted at QUT.
+
+### BSides Brisbane CTF 2026 · 3rd Place · Jul 2026
+
+Placed third in the Echidnas (non-AI) division with a UQ Cyber Squad team.
+
+### HackTheBox University CTF 2025 · 4th Place · Dec 2025
 
 Placed fourth globally and first in Indonesia with the team “CSUI”.
 
-### ACUCyS Jingle Shells CTF 2025 · Winner
+### ACUCyS Jingle Shells CTF 2025 · Winner · Dec 2025
 
 Won with the team “UQ Cyber Squad: A Christmas Miracle”.
 
-### The Australian Cyber Security Games 2025 · 2nd Place
+### The Australian Cyber Security Games 2025 · 2nd Place · Jul 2025
 
 Achieved second place with the team “UQ ‘The Squad’ CyberSquad”.
 

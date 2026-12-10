@@ -1,7 +1,7 @@
 ---
 title: eavesdropped
 icon: Fingerprint
-tags: [trevorc2, git-object-recovery, python-bytecode, aes-cbc, zip-cracking]
+tags: [network-forensics, command-and-control, git, reverse-engineering, cryptography]
 ---
 
 ### Challenge Description

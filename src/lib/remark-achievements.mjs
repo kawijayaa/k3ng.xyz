@@ -1,17 +1,73 @@
+// Structures the About page's Experience and Achievements sections at render time.
+// The authored Markdown stays intact: headings like "Event · 2nd Place · Mar 2025"
+// are split into name, placing and date only in the generated HTML.
+
+const MONTH_DATE = /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}$/;
+const YEAR = /\b(20\d{2})\b/;
+
 function text(node) {
-  if (node.type === 'text') return node.value;
+  if (node.type === 'text' || node.type === 'inlineCode') return node.value;
   return node.children?.map(text).join('') ?? '';
 }
 
-function container(tag, className, children) {
+function element(tag, className, children = [], extra = {}) {
   return {
     type: 'blockquote',
-    data: { hName: tag, hProperties: { className } },
+    data: { hName: tag, hProperties: { className, ...extra } },
     children,
   };
 }
 
-// Structure profile sections at render time; the authored Markdown stays intact.
+function inline(tag, className, value) {
+  return {
+    type: 'emphasis',
+    data: { hName: tag, hProperties: { className } },
+    children: value === undefined ? [] : [{ type: 'text', value }],
+  };
+}
+
+function parseHeading(heading) {
+  const parts = text(heading).split(' · ').map((part) => part.trim());
+  const name = parts[0];
+  const rank = parts.slice(1).find((part) => /winner|place|finalist/i.test(part)) ?? '';
+  const date = parts.slice(1).find((part) => MONTH_DATE.test(part) || /^\d{4}$/.test(part)) ?? '';
+  // Only rewrite plain-text headings; anything with inline formatting is left as authored.
+  if (heading.children.length === 1 && heading.children[0].type === 'text') {
+    heading.children[0].value = name;
+  }
+  return { name, rank, date };
+}
+
+function placing(rank) {
+  if (/winner/i.test(rank)) return { mark: '1', medal: 'gold' };
+  const place = rank.match(/(\d+)(st|nd|rd|th)/i);
+  if (place) return { mark: place[1], medal: { 1: 'gold', 2: 'silver', 3: 'bronze' }[place[1]] ?? 'none' };
+  if (/finalist/i.test(rank)) return { mark: 'F', medal: 'none' };
+  return { mark: '–', medal: 'none' };
+}
+
+function experienceEntry(heading, body) {
+  const { name, date } = parseHeading(heading);
+  const since = text({ children: body }).match(/since (20\d{2})/i);
+  const when = date.match(YEAR)?.[1] ?? (since ? `${since[1]}–` : name.match(YEAR)?.[1] ?? '');
+  return element('section', 'profile-entry experience-entry', [
+    inline('span', 'entry-year', when),
+    heading,
+    element('div', 'entry-body', body),
+  ]);
+}
+
+function achievementEntry(heading, body) {
+  const { name, rank, date } = parseHeading(heading);
+  const { mark, medal } = placing(rank);
+  return element('section', `profile-entry award-entry award-${medal}`, [
+    element('span', 'entry-place', [{ type: 'text', value: mark }], { ariaHidden: 'true' }),
+    element('div', 'entry-head', [heading, inline('span', 'entry-rank', rank)]),
+    element('div', 'entry-body', body),
+    inline('span', 'entry-date', date || name.match(YEAR)?.[1] || ''),
+  ]);
+}
+
 export default function remarkAchievements() {
   return (tree) => {
     const output = [];
@@ -23,29 +79,26 @@ export default function remarkAchievements() {
         continue;
       }
 
-      const entries = [];
-      let entry;
+      // Collect each "### heading" with the blocks that follow it.
+      const groups = [];
+      const loose = [];
       while (index + 1 < tree.children.length) {
         const next = tree.children[index + 1];
         if (next.type === 'heading' && next.depth <= 2) break;
         index++;
-        if (next.type === 'heading' && next.depth === 3) {
-          let rank = 'other';
-          const title = text(next).toLowerCase();
-          if (title.includes('winner') || title.includes('1st place')) rank = 'gold';
-          else if (title.includes('2nd place')) rank = 'silver';
-          else if (title.includes('3rd place')) rank = 'bronze';
-          entry = container('section', `profile-entry ${section === 'experience' ? 'experience-entry' : `award-entry award-${rank}`}`, [next]);
-          entries.push(entry);
-        } else if (entry) {
-          entry.children.push(next);
-        } else {
-          entries.push(next);
-        }
+        if (next.type === 'heading' && next.depth === 3) groups.push({ heading: next, body: [] });
+        else if (groups.length) groups.at(-1).body.push(next);
+        else loose.push(next);
       }
-      output.push(container('section', `profile-section profile-${section}`, [
-        node,
-        container('div', 'profile-entries', entries),
+
+      const entries = section === 'experience'
+        ? groups.map(({ heading, body }) => experienceEntry(heading, body))
+        : groups.map(({ heading, body }) => achievementEntry(heading, body));
+
+      output.push(element('section', `profile-section profile-${section}`, [
+        element('div', 'profile-head', [node]),
+        ...loose,
+        element('div', 'profile-entries', entries),
       ]));
     }
     tree.children = output;

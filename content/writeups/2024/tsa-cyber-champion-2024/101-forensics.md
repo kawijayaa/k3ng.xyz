@@ -1,7 +1,7 @@
 ---
 title: 101 - Forensics
 icon: Fingerprint
-tags: [pcap-analysis, icmp, data-carving, png]
+tags: [network-forensics, file-recovery, file-formats]
 ---
 
 ### Challenge Description

@@ -1,7 +1,7 @@
 ---
 title: Freedom
 icon: Server
-tags: [muracms, error-based-sql-injection, password-reset-abuse, coldfusion, wsl]
+tags: [sql-injection, auth-bypass, privilege-escalation]
 ---
 
 ### Challenge Description

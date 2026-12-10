@@ -1,7 +1,7 @@
 ---
 title: Grayscale
 icon: Fingerprint
-tags: [gif, file-repair, hex-editing, file-format-analysis]
+tags: [file-recovery, file-formats]
 ---
 
 ### Challenge Description

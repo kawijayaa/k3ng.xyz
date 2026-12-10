@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const pages = [
+  { title: 'Home', href: '/' },
+  { title: 'Blog', href: '/blog' },
+  { title: 'Writeups', href: '/writeups' },
+  { title: 'About', href: '/about' },
+];
+---
+
+<BaseLayout title="Page not found" description="This page does not exist.">
+  <main id="main-content" class="wrap listing">
+    <h1 class="page-title">Not found.</h1>
+    <p class="article-lead">There’s nothing at this address. The page may have moved, or the link may be wrong.</p>
+    <section class="section closed-line">
+      <div class="section-label sign"><h2>Try instead</h2></div>
+      <nav class="event-line" aria-label="Main pages">
+        <ol>
+          {pages.map((page) => (
+            <li>
+              <i aria-hidden="true"></i>
+              <a href={page.href}>{page.title}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </section>
+  </main>
+</BaseLayout>

@@ -1,7 +1,7 @@
 ---
 title: prepare the tools
 icon: Fingerprint
-tags: [pcap-analysis, scapy, tcp, indexed-reassembly]
+tags: [network-forensics, file-recovery]
 ---
 
 ### Challenge Description
