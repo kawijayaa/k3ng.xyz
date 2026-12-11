@@ -15,14 +15,14 @@ const colours = {
   signText: '#fff',
 };
 
-// Arimo has the same shapes and widths as Arial, the site's fallback font.
+// The site's font: TeX Gyre Heros (unmodified files in src/fonts).
 const fontFile = (weight: number) =>
-  readFile(join(process.cwd(), `node_modules/@fontsource/arimo/files/arimo-latin-${weight}-normal.woff`));
+  readFile(join(process.cwd(), `src/fonts/texgyreheros-${weight === 700 ? 'bold' : 'regular'}.otf`));
 let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 700; style: 'normal' }[]> | undefined;
 const loadFonts = () =>
   (fonts ??= Promise.all([
-    fontFile(400).then((data) => ({ name: 'Arimo', data, weight: 400 as const, style: 'normal' as const })),
-    fontFile(700).then((data) => ({ name: 'Arimo', data, weight: 700 as const, style: 'normal' as const })),
+    fontFile(400).then((data) => ({ name: 'Heros', data, weight: 400 as const, style: 'normal' as const })),
+    fontFile(700).then((data) => ({ name: 'Heros', data, weight: 700 as const, style: 'normal' as const })),
   ]));
 
 type Child = Element | string | false | undefined;
@@ -47,7 +47,7 @@ export interface Card {
 // The card's content sits in a box inset from the edges (padding on the root isn't taken off its size).
 const card = ({ title, kicker, bullet, note }: Card) =>
   box(
-    { width: 1200, height: 630, color: colours.text, background: colours.bg, fontFamily: 'Arimo' },
+    { width: 1200, height: 630, color: colours.text, background: colours.bg, fontFamily: 'Heros' },
     box(
       { position: 'absolute', top: 56, right: 72, bottom: 64, left: 72, flexDirection: 'column' },
       // Header: wordmark over the thick rule, as on the site.
@@ -85,7 +85,7 @@ const card = ({ title, kicker, bullet, note }: Card) =>
 // The default image: the home page's name over its purple field.
 const siteCard = () =>
   box(
-    { width: '100%', height: '100%', flexDirection: 'column', color: colours.text, background: colours.bg, fontFamily: 'Arimo' },
+    { width: '100%', height: '100%', flexDirection: 'column', color: colours.text, background: colours.bg, fontFamily: 'Heros' },
     box({ padding: '40px 72px 30px', fontSize: 250, fontWeight: 700, lineHeight: 0.85, letterSpacing: -16 }, 'k3ng.'),
     box(
       { flexGrow: 1, flexDirection: 'column', justifyContent: 'center', padding: '0 72px', color: colours.fieldText, background: colours.field, fontSize: 46, fontWeight: 700, lineHeight: 1.15, letterSpacing: -1 },

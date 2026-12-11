@@ -33,6 +33,8 @@ const pageTitle = title ? `${title} | k3ng.xyz` : 'k3ng.xyz';
     <meta property="og:type" content="website" />
     <meta property="og:image" content={new URL(image, Astro.site ?? Astro.url).href} />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/heros-web-regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/heros-web-bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
     <title>{pageTitle}</title>
   </head>

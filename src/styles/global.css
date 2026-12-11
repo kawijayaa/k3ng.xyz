@@ -1,3 +1,18 @@
+@font-face {
+  font-family: 'Heros Web';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/heros-web-regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Heros Web';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/heros-web-bold.woff2') format('woff2');
+}
+
 /* One theme: dark. */
 :root {
   color-scheme: dark;
@@ -26,7 +41,8 @@
   --silver: #b1bac8;
   --bronze: #c48b69;
 
-  --sans: 'Helvetica Neue', Helvetica, Arial, 'Liberation Sans', sans-serif;
+  /* Heros Web (TeX Gyre Heros, a Helvetica clone) is served so every device sees the same type. */
+  --sans: 'Heros Web', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --mono: ui-monospace, Menlo, Consolas, 'Liberation Mono', monospace;
   --max: 1200px;
   --gutter: 40px;
