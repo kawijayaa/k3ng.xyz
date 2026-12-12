@@ -90,7 +90,6 @@ const siteCard = () =>
     box(
       { flexGrow: 1, flexDirection: 'column', justifyContent: 'center', padding: '0 72px', color: colours.fieldText, background: colours.field, fontSize: 46, fontWeight: 700, lineHeight: 1.15, letterSpacing: -1 },
       box({}, 'Forensics enjoyer.'),
-      box({}, 'Now on the other side of the flag.'),
     ),
   );
 
