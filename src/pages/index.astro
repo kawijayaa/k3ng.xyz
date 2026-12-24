@@ -1,9 +1,11 @@
 ---
+import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
 import Arrow from '../components/Arrow.astro';
 import { sortedPosts } from '../lib/content';
+import striem from '../assets/striem.png';
 
 const posts = sortedPosts(await getCollection('blog'));
 const socials = [
@@ -34,6 +36,22 @@ const socials = [
         <a href="/blog">All posts <Arrow /></a>
       </div>
       <PostList posts={posts.slice(0, 5)} total={posts.length} />
+    </section>
+    <section class="wrap section striem" aria-labelledby="striem-title">
+      <div class="section-label sign">
+        <h2 id="striem-title">Striem</h2>
+      </div>
+      <div class="striem-body">
+        <div class="striem-text">
+          <p>Striem is a desktop app I made that opens log files and lets you query them in KQL, offline.</p>
+          <p>It reads EVTX, JSON, CSV, Zeek, IIS and plain text logs, and runs on Linux, with a preview for Windows. There's also a server version for running CTFs.</p>
+          <p class="striem-links">
+            <a class="striem-site" href="https://striem.k3ng.xyz">striem.k3ng.xyz <Arrow /></a>
+            <a href="https://github.com/kawijayaa/striem">Source</a>
+          </p>
+        </div>
+        <a class="striem-shot" href="https://striem.k3ng.xyz" tabindex="-1" aria-hidden="true"><Image src={striem} widths={[720, 1080, 1440]} sizes="(min-width: 761px) 60vw, 200vw" alt="" /></a>
+      </div>
     </section>
   </main>
 </BaseLayout>
