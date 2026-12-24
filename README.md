@@ -2,7 +2,7 @@
 
 My personal site, where I put my blog posts and CTF writeups (mostly forensics).
 
-![k3ng.xyz website](screenshot.png?v=3)
+![k3ng.xyz website](screenshot.png?v=4)
 
 Built with [Astro](https://astro.build), with [Pagefind](https://pagefind.app) for search. Posts are Markdown files in `content/`.
 
