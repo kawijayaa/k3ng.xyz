@@ -2,7 +2,7 @@
 
 My personal site, where I put my blog posts and CTF writeups (mostly forensics).
 
-![k3ng.xyz website](screenshot.png?v=4)
+![A purple subway train pulls in with k3ng on its sign and opens its doors, above a subway map of CTFs](screenshot.gif)
 
 Built with [Astro](https://astro.build), with [Pagefind](https://pagefind.app) for search. Posts are Markdown files in `content/`.
 
