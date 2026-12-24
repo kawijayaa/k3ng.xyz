@@ -7,8 +7,8 @@ import { renderCard, type Card } from '../../lib/og';
 const categoryColours: Record<string, string> = {
   forensics: '#2f66e0',
   web: '#f39a1e',
-  pwn: '#dd3b30',
-  boot2root: '#00933c',
+  pwn: '#d0322a',
+  boot2root: '#00803a',
 };
 
 export async function getStaticPaths() {

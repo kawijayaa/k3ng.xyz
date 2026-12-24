@@ -13,7 +13,7 @@ These days I also write forensics challenges for events like DownUnderCTF and Cr
 
 Developed forensics challenges for DownUnderCTF since 2025.
 
-### CrikeyCon 11 CTF Crew · Mar 2026
+### CrikeyCon 11 CTF Crew · Feb 2026
 
 Organised and developed two forensics challenges for the on-site CTF.
 

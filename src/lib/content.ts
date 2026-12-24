@@ -77,3 +77,18 @@ export const tagCounts = (all: CollectionEntry<'writeups'>[]) => {
   for (const item of all) for (const tag of item.data.tags ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 };
+
+// The blank space Heros Bold leaves before each letter, in ems. It is a few pixels on big titles
+// and differs by letter, so titles are pulled left by it to start exactly on the margin.
+const bearings: [number, string][] = [
+  [0, 'TWfjtvwy'],
+  [0.016, 'AJVXYZadeqsxz02345789'],
+  [0.031, 'CGOQScgo6'],
+  [0.047, 'bkmpu'],
+  [0.063, 'DFHIKMNPUhilnr1'],
+  [0.078, 'BELR'],
+];
+export const titleEdge = (title: string) => {
+  const space = bearings.find(([, letters]) => letters.includes(title[0]))?.[0] ?? 0;
+  return `margin-left: ${-space}em`;
+};

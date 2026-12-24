@@ -1,4 +1,5 @@
 ---
+import { titleEdge } from '../lib/content';
 import BaseLayout from './BaseLayout.astro';
 import { formatLongDate, tagPath } from '../lib/content';
 
@@ -47,9 +48,10 @@ const hasToc = tableOfContents && toc.length > 1;
 ---
 
 <BaseLayout title={title} description={description} image={image}>
-  <main id="main-content" class="wrap article" data-pagefind-body>
+  <main id="main-content" class:list={['wrap article', category && `cat-${category.key}`]} data-pagefind-body>
     <header class="article-head">
-      <h1 class:list={{ 'long-title': title.length > 48 }}>{title}</h1>
+      {category && <span class="head-bullet" aria-hidden="true">{category.letter}</span>}
+      <h1 class:list={{ 'long-title': title.length > 48 }} style={titleEdge(title)}>{title}</h1>
       {showDescription && description && <p class="article-lead">{description}</p>}
       <div class="article-meta">
         {section && (sectionHref ? <a class="meta-section" href={sectionHref} data-pagefind-meta="section">{section}</a> : <span class="meta-section" data-pagefind-meta="section">{section}</span>)}
@@ -57,7 +59,7 @@ const hasToc = tableOfContents && toc.length > 1;
           <time datetime={date.toISOString()}>{formatLongDate(date)}{endDate && ` – ${formatLongDate(endDate)}`}</time>
         )}
         {minutes && <span>{minutes} min read</span>}
-        {category && <span><i class:list={['swatch', `cat-${category.key}`]} aria-hidden="true">{category.letter}</i>{category.name}</span>}
+        {category && <span>{category.name}</span>}
         {tags.length > 0 && (
           <span class="meta-tags">
             {tags.map((tag, position) => <>{position > 0 && ', '}<a href={tagPath(tag)}>{tag}</a></>)}

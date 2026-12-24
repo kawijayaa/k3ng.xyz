@@ -1,8 +1,11 @@
 ---
+import { titleEdge } from '../lib/content';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
+import RouteMap from '../components/RouteMap.astro';
+import Train from '../components/Train.astro';
 import Arrow from '../components/Arrow.astro';
 import { sortedPosts } from '../lib/content';
 import striem from '../assets/striem.png';
@@ -16,21 +19,9 @@ const socials = [
 
 <BaseLayout>
   <main id="main-content">
-    <section class="hero" aria-labelledby="intro-title">
-      <div class="wrap">
-        <h1 id="intro-title" class="hero-name">k3ng.</h1>
-      </div>
-      <div class="hero-field">
-        <div class="wrap hero-grid">
-          <p class="hero-intro">Forensics enjoyer.</p>
-          <a class="hero-photo" href="/about"><img src="/profile.png" width="300" height="300" alt="k3ng’s profile picture" /></a>
-          <p class="hero-links">
-            {socials.map(({ href, label }) => <a href={href} target="_blank" rel="noreferrer">{label}</a>)}
-          </p>
-        </div>
-      </div>
-    </section>
-    <section class="wrap section" aria-labelledby="latest-title">
+    <Train links={socials} />
+    <div class="wrap"><RouteMap /></div>
+    <section class="wrap section latest" aria-labelledby="latest-title">
       <div class="section-label sign">
         <h2 id="latest-title">Recent posts</h2>
         <a href="/blog">All posts <Arrow /></a>
@@ -38,9 +29,7 @@ const socials = [
       <PostList posts={posts.slice(0, 5)} total={posts.length} />
     </section>
     <section class="wrap section striem" aria-labelledby="striem-title">
-      <div class="section-label sign">
-        <h2 id="striem-title">Striem</h2>
-      </div>
+      <h2 id="striem-title" style={titleEdge('S')}>Striem</h2>
       <div class="striem-body">
         <div class="striem-text">
           <p>Striem is a desktop app I made that opens log files and lets you query them in KQL, offline.</p>
@@ -50,7 +39,7 @@ const socials = [
             <a href="https://github.com/kawijayaa/striem">Source</a>
           </p>
         </div>
-        <a class="striem-shot" href="https://striem.k3ng.xyz" tabindex="-1" aria-hidden="true"><Image src={striem} widths={[720, 1080, 1440]} sizes="(min-width: 761px) 60vw, 200vw" alt="" /></a>
+        <a class="striem-shot" href="https://striem.k3ng.xyz" tabindex="-1" aria-hidden="true"><Image src={striem} widths={[720, 1080, 1440, 2160]} sizes="(min-width: 761px) 70vw, 200vw" alt="" /></a>
       </div>
     </section>
   </main>

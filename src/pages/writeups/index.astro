@@ -1,4 +1,5 @@
 ---
+import { titleEdge } from '../../lib/content';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WriteupRows from '../../components/WriteupRows.astro';
@@ -19,8 +20,8 @@ const total = competitions.reduce((count, competition) => count + challengesOf(c
 
 <BaseLayout title="Writeups">
   <main id="main-content" class="wrap listing">
-    <h1 class="page-title">Writeups.</h1>
-    <div class="archive-head">
+    <h1 class="page-title" style={titleEdge('Writeups.')}>Writeups.</h1>
+    <div class="archive-head sign">
       <h2>{total} challenges, {competitions.length} events</h2>
       <CategoryKey />
     </div>
@@ -29,7 +30,7 @@ const total = competitions.reduce((count, competition) => count + challengesOf(c
     </div>
     {years.map((year) => (
       <section class="archive-year" aria-label={year}>
-        <h3 class="sign">{year}</h3>
+        <h3>{year}</h3>
         <WriteupRows
           entries={competitions.filter((item) => competitionYear(item) === year).flatMap(challengesOf)}
           competitions={competitions}

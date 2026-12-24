@@ -18,7 +18,7 @@ const entries = challengesByEvent(all).filter((item) => item.data.tags?.includes
 <BaseLayout title={`Tagged ${tag}`} description={`Writeups for challenges tagged ${tag}.`}>
   <main id="main-content" class="wrap listing">
     <h1 class="page-title tag-title">{tag}</h1>
-    <div class="archive-head">
+    <div class="archive-head sign">
       <h2>{entries.length} {entries.length === 1 ? 'challenge' : 'challenges'}</h2>
       <a class="all-tags" href="/writeups/tags">All tags</a>
     </div>

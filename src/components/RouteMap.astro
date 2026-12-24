@@ -1,0 +1,179 @@
+---
+// My CTFs as a subway map: competing, organising and writeups are lines, and events are stations.
+// The stations are picked in src/data/career.ts.
+import { getCollection } from 'astro:content';
+import { slug } from 'github-slugger';
+import { stops as picked } from '../data/career';
+import Arrow from './Arrow.astro';
+
+const about = (await getCollection('pages')).find((item) => item.id.replace(/\.md$/, '') === 'about')?.body ?? '';
+// "### BackdoorCTF · Winner · Dec 2024" on the About page.
+const entries = new Map(
+  [...about.matchAll(/^### (.+)$/gm)].map(([, heading]) => {
+    const [name, ...rest] = heading.split(' · ').map((part) => part.trim());
+    return [name, rest];
+  }),
+);
+
+const lines: Record<string, { name: string; letter: string; href: string }> = {
+  competing: { name: 'Competing', letter: 'C', href: '/about#achievements' },
+  writeups: { name: 'Writeups', letter: 'W', href: '/writeups' },
+  organising: { name: 'Organising', letter: 'O', href: '/about#experience' },
+};
+// Lines side by side at a station keep this order, so they never cross there.
+const order = Object.keys(lines);
+
+const events = picked.map((stop) => {
+  const entry = entries.get(stop.about);
+  if (!entry) throw new Error(`src/data/career.ts: "${stop.about}" is not on the About page`);
+  const rank = entry.find((part) => /winner|place/i.test(part)) ?? '';
+  return {
+    title: stop.name,
+    href: stop.writeups ? `/writeups/${stop.writeups}` : `/about#${slug(stop.about)}`,
+    date: stop.month ?? entry[entry.length - 1] ?? '',
+    place: /winner/i.test(rank) ? '1' : (rank.match(/\d+/)?.[0] ?? ''),
+    rank,
+    trunk: stop.line as string,
+    lines: new Set<string>(stop.writeups ? [stop.line, 'writeups'] : [stop.line]),
+  };
+});
+
+type Point = [number, number];
+interface Shape {
+  tracks: Record<string, number>;
+  start: number;
+  step: number;
+  end: number;
+  width: number;
+}
+
+// "Along" runs from the oldest event to the newest and "across" separates the lines.
+const draw = ({ tracks, start, step, end, width }: Shape) => {
+  const at = ([along, across]: Point) => `${along} ${across}`;
+  const stations = events.map((event, index) => {
+    const { trunk } = event;
+    const present = order.filter((key) => event.lines.has(key));
+    const across = (key: string) => tracks[trunk] + (present.indexOf(key) - present.indexOf(trunk)) * width;
+    const stops = present.map((key) => ({ key, across: across(key) }));
+    return { ...event, along: start + index * step, stops };
+  });
+
+  const routes = order.flatMap((key) => {
+    const calls = stations.flatMap((station) => {
+      const stop = station.stops.find((item) => item.key === key);
+      return stop ? [[station.along, stop.across] as Point] : [];
+    });
+    if (calls.length === 0) return [];
+    // Organising sets off later than the others, one station before its first stop.
+    const bullet: Point = key === 'organising' ? [calls[0][0] - step, tracks[key]] : [width + 4, tracks[key]];
+    // The writeups line ends at its last stop. The other two carry on.
+    const last = calls[calls.length - 1];
+    const path: Point[] = [bullet, ...calls, ...(key === 'writeups' ? [] : [[end, last[1]] as Point])];
+    const corners: Point[] = [path[0]];
+    for (let index = 1; index < path.length; index++) {
+      const [from, to] = [path[index - 1], path[index]];
+      const shift = Math.abs(to[1] - from[1]);
+      if (shift > 0) {
+        // Change track on a 45° diagonal halfway between the two stations.
+        const middle = (from[0] + to[0]) / 2;
+        corners.push([middle - shift / 2, from[1]], [middle + shift / 2, to[1]]);
+      }
+      corners.push(to);
+    }
+    // Round each bend.
+    let d = `M${at(corners[0])}`;
+    for (let index = 1; index < corners.length - 1; index++) {
+      const [before, corner, after] = [corners[index - 1], corners[index], corners[index + 1]];
+      const toward = (point: Point): Point => {
+        const length = Math.hypot(point[0] - corner[0], point[1] - corner[1]) || 1;
+        const cut = Math.min(12, length / 2) / length;
+        return [corner[0] + (point[0] - corner[0]) * cut, corner[1] + (point[1] - corner[1]) * cut];
+      };
+      d += `L${at(toward(before))}Q${at(corner)} ${at(toward(after))}`;
+    }
+    d += `L${at(corners[corners.length - 1])}`;
+    return [{ key, d, bullet }];
+  });
+  return { stations, routes };
+};
+
+const shape = { tracks: { competing: 104, writeups: 196, organising: 196 }, start: 150, step: 99.5, end: 3600, width: 16 };
+const box = [1200, 290];
+const { stations, routes } = draw(shape);
+const percent = (value: number, total: number) => `${((value / total) * 100).toFixed(3)}%`;
+const medal: Record<string, string> = { 1: 'gold', 2: 'silver', 3: 'bronze' };
+---
+
+<nav class="route-map" aria-labelledby="map-title">
+  <div class="map-head">
+    <p id="map-title">CTFs I’ve played and helped run</p>
+    <ul>
+      {Object.entries(lines).map(([key, line]) => (
+        <li><a class={`map-key line-${key}`} href={line.href}><i class="swatch" aria-hidden="true">{line.letter}</i>{line.name}</a></li>
+      ))}
+    </ul>
+  </div>
+  {/* On small screens this scrolls sideways, and the arrow shows there's more. */}
+  <div class="map-window">
+    <div class="map-scroll">
+      <div class="map" style={`aspect-ratio: ${box[0]} / ${box[1]}`}>
+        <svg viewBox={`0 0 ${box[0]} ${box[1]}`} aria-hidden="true" focusable="false">
+          {routes.map(({ key, d }) => <path class={`track line-${key}`} d={d} pathLength="1" stroke-width={shape.width} />)}
+          {stations.map((station, index) => (
+            <g class="calls" style={`--n: ${index}`}>
+              {station.stops.map(({ key, across }) => key === 'competing' ? (
+                <g class={`call placed ${medal[station.place] ?? ''} line-${key}`}>
+                  <circle cx={station.along} cy={across} r="13" />
+                  <text x={station.along} y={across + 5.8}>{station.place}</text>
+                </g>
+              ) : (
+                <circle class={`call line-${key}`} cx={station.along} cy={across} r="4.6" />
+              ))}
+            </g>
+          ))}
+          {routes.map(({ key, bullet: [x, y] }) => (
+            <g class={`map-bullet line-${key}`}>
+              <circle cx={x} cy={y} r="20" />
+              <text x={x} y={y + 8.3}>{lines[key].letter}</text>
+            </g>
+          ))}
+        </svg>
+        <ol>
+          {stations.map((station, index) => {
+            // Names can be wider where the stations either side are on the other line.
+            const roomy = [stations[index - 1], stations[index + 1]].every((next) => next?.trunk !== station.trunk);
+            const below = station.trunk === 'organising';
+            const edge = station.stops[0].across;
+            const place = `left: ${percent(station.along, box[0])}; ${below ? `top: ${percent(edge, box[1])}` : `bottom: ${percent(box[1] - edge, box[1])}`}`;
+            return (
+              <li class:list={['station', below && 'below', roomy && 'roomy', ...station.stops.map(({ key }) => `on-${key}`)]} style={place}>
+                <a href={station.href}>
+                  <span>{station.title}</span>
+                  <small>{station.rank && <span class="visually-hidden">{station.rank}, </span>}{station.date}</small>
+                </a>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+    </div>
+    <button class="map-more" type="button" aria-label="Scroll the map" hidden><Arrow /></button>
+  </div>
+</nav>
+
+<script>
+  const map = document.querySelector<HTMLElement>('.map-scroll');
+  const more = document.querySelector<HTMLButtonElement>('.map-more');
+  if (map && more) {
+    // The arrow is there until the map has been scrolled to its end.
+    const update = () => {
+      more.hidden = map.scrollLeft + map.clientWidth >= map.scrollWidth - 24;
+    };
+    more.addEventListener('click', () => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      map.scrollBy({ left: map.clientWidth * 0.75, behavior: still ? 'auto' : 'smooth' });
+    });
+    map.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(map);
+  }
+</script>

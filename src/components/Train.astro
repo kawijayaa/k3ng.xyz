@@ -1,0 +1,111 @@
+---
+// The top of the home page: a train pulling in, with my name on its destination sign.
+// One stretch of the car (a panel, then a pair of doors) is drawn and repeated the length of it.
+// The cab at the front leads the way in, and ends up past the right of the window.
+import { titleEdge } from '../lib/content';
+
+interface Props {
+  links: { href: string; label: string }[];
+}
+
+const { links } = Astro.props;
+
+const body = '#6d45b3';
+const glass = '#0d0a14';
+const stripe = '#f6f2ff';
+interface Car {
+  panel: number;
+  windows: number;
+  gap: number;
+  door: number;
+  height: number;
+  nose: number;
+}
+
+// A stretch in layers, back to front: the inside, the two halves of the doors, and the shell with
+// a doorway cut in it for them to slide behind. The last one is all of it, shut and blurred.
+const stretch = ({ panel, windows, gap, door, height }: Car, blur: number) => {
+  const width = (panel - (windows - 1) * 20) / windows;
+  const top = 58;
+  const tall = height - 154;
+  const doors = panel + gap;
+  const half = door / 2;
+  const pane = (door - 36) / 2;
+  const length = doors + door + gap;
+  const leaf = (x: number, paneX: number) =>
+    `<rect x="${x}" y="30" width="${half}" height="${height - 30}" fill="#8259c9"/><rect x="${paneX}" y="${top}" width="${pane}" height="${tall}" rx="12" fill="${glass}"/>`;
+  const inside = [
+    `<rect x="${doors}" y="30" width="${door}" height="${height - 30}" fill="#e6dbfb"/>`,
+    `<rect x="${doors + 18}" y="${top}" width="${door - 36}" height="${tall - 14}" rx="12" fill="${glass}"/>`,
+    `<rect x="${doors}" y="${height - 16}" width="${door}" height="16" fill="#3d2670"/>`,
+    `<rect x="${doors + half - 3}" y="30" width="6" height="${height - 46}" fill="#a884ea"/>`,
+  ].join('');
+  const left = `${leaf(doors, doors + 12)}<rect x="${doors + half - 1}" y="30" width="1" height="${height - 30}" fill="#3d2670"/>`;
+  const right = `${leaf(doors + half, doors + 24 + pane)}<rect x="${doors + half}" y="30" width="1" height="${height - 30}" fill="#3d2670"/>`;
+  const shell = [
+    `<path d="M0 0H${length}V${height}H${doors + door}V30H${doors}V${height}H0Z" fill="${body}"/>`,
+    ...[[0, doors], [doors + door, gap]].map(([x, wide]) => `<rect x="${x}" y="${height - 70}" width="${wide}" height="12" fill="${stripe}"/>`),
+    ...Array.from({ length: windows }, (_, index) => `<rect x="${index * (width + 20)}" y="${top}" width="${width}" height="${tall}" rx="12" fill="${glass}"/>`),
+  ].join('');
+  // Blurred, it's drawn with its neighbours, so the smear carries on from one stretch to the next.
+  const smeared = [
+    `<filter id="b" filterUnits="userSpaceOnUse" x="${-length}" y="0" width="${length * 3}" height="${height}" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${blur} 0"/></filter>`,
+    `<g filter="url(#b)">${[-length, 0, length].map((x) => `<g transform="translate(${x})">${left}${right}${shell}</g>`).join('')}</g>`,
+  ].join('');
+  return Object.entries({ inside, left, right, shell, blur: smeared }).map(([name, drawing]) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${length}" height="${height}">${drawing}</svg>`;
+    return [name, `url("data:image/svg+xml,${encodeURIComponent(svg)}")`];
+  });
+};
+
+// The cab from the side: a raked windscreen, a blunt nose, and the headlight at the end of the stripe.
+const cab = ({ height: h, nose: w }: Car) => {
+  const rake = w * 0.3;
+  const brow = w - rake;
+  const belt = h - 96;
+  // The windscreen follows the slope of the front, with an even frame around it.
+  const screen = (y: number) => brow - 7 + ((rake - 12) * (y - 20)) / (belt - 20);
+  const back = brow - 56;
+  return [
+    `<path d="M0 0H${brow - 26}Q${brow - 4} 0 ${brow + 4} 20L${w - 8} ${belt}Q${w} ${belt + 18} ${w} ${belt + 34}V${h - 18}Q${w} ${h} ${w - 18} ${h}H0Z" fill="${body}"/>`,
+    `<path d="M0 ${h - 70}H${w}V${h - 58}H0Z" fill="${stripe}"/>`,
+    `<path d="M${back + 12} 58H${screen(58) - 6}Q${screen(58)} 58 ${screen(64)} 64L${screen(belt - 8)} ${belt - 8}Q${screen(belt)} ${belt} ${screen(belt) - 8} ${belt}H${back + 12}Q${back} ${belt} ${back} ${belt - 12}V70Q${back} 58 ${back + 12} 58Z" fill="${glass}"/>`,
+    `<path d="M${w - 26} ${h - 50}H${w}V${h - 34}H${w - 26}Q${w - 34} ${h - 34} ${w - 34} ${h - 42}T${w - 26} ${h - 50}Z" fill="#ffe9a3"/>`,
+  ].join('');
+};
+
+const wide: Car = { panel: 512, windows: 2, gap: 26, door: 124, height: 250, nose: 190 };
+const small: Car = { panel: 212, windows: 1, gap: 14, door: 96, height: 232, nose: 118 };
+const drawings = [
+  ...stretch(wide, 26).map(([name, url]) => `--${name}: ${url}`),
+  ...stretch(small, 8).map(([name, url]) => `--${name}-small: ${url}`),
+].join('; ');
+---
+
+<section class="hero" aria-labelledby="intro-title">
+  {/* Sideways blurs for the cab and the lettering, from fast to slow. */}
+  <svg class="car-blurs" width="0" height="0" aria-hidden="true" focusable="false">
+    {[14, 8, 4, 2, 1].map((blur, index) => (
+      <filter id={`blur-${index + 1}`} x="-20%" y="0" width="140%" height="100%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation={`${blur} 0`} />
+      </filter>
+    ))}
+  </svg>
+  <div class="wrap car" style={drawings}>
+    <div class="car-layers" aria-hidden="true">
+      {['inside', 'left', 'right', 'shell', 'blur'].map((name) => <i class={`layer-${name}`}></i>)}
+    </div>
+    <div class="car-cab" aria-hidden="true">
+      {[wide, small].map((size) => (
+        <svg class:list={['car-nose', size === small && 'small']} width={size.nose} height={size.height} focusable="false" set:html={cab(size)} />
+      ))}
+    </div>
+    <div class="car-sign">
+      <h1 id="intro-title" class="hero-name" style={titleEdge('k3ng.')}>k3ng.</h1>
+      <p class="hero-intro">Forensics enjoyer.</p>
+    </div>
+    <p class="hero-links">
+      {links.map(({ href, label }) => <a href={href} target="_blank" rel="noreferrer">{label}</a>)}
+    </p>
+  </div>
+</section>

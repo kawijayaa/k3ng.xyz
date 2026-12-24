@@ -66,7 +66,7 @@ const hasFacts = Boolean(facts.place || facts.team);
   <Content />
   {isCompetition && children.length > 0 && (
     <section class="challenge-list" slot="after" data-pagefind-ignore>
-      <div class="archive-head">
+      <div class="archive-head sign">
         <h2>{children.length} {children.length === 1 ? 'challenge' : 'challenges'}</h2>
       </div>
       <WriteupRows entries={children} competitions={competitions} showEvent={false} />

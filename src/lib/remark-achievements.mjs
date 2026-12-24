@@ -96,7 +96,7 @@ export default function remarkAchievements() {
         : groups.map(({ heading, body }) => achievementEntry(heading, body));
 
       output.push(element('section', `profile-section profile-${section}`, [
-        element('div', 'profile-head', [node]),
+        element('div', 'profile-head sign', [node]),
         ...loose,
         element('div', 'profile-entries', entries),
       ]));

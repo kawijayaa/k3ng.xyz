@@ -1,15 +1,24 @@
 ---
+import { titleEdge } from '../lib/content';
+import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { tagCounts, tagPath } from '../lib/content';
+
+const tags = tagCounts(await getCollection('writeups')).slice(0, 10);
 ---
 
 <BaseLayout title="Search" description="Search the blog posts and writeups.">
   <main id="main-content" class="wrap listing">
-    <h1 class="page-title">Search.</h1>
+    <h1 class="page-title" style={titleEdge('Search.')}>Search.</h1>
     <form class="search-form" role="search" action="/search">
       <label class="visually-hidden" for="search-input">Search posts and writeups</label>
       <input id="search-input" class="search-input" type="search" name="q" placeholder="Volatility, sqli, splunk…" autocomplete="off" spellcheck="false" />
     </form>
     <p class="search-status" aria-live="polite"></p>
+    <nav class="search-tags" aria-label="Common tags">
+      <p>Common tags</p>
+      <ul>{tags.map(([tag]) => <li><a href={tagPath(tag)}>{tag}</a></li>)}</ul>
+    </nav>
     <ol class="search-results"></ol>
   </main>
 </BaseLayout>
@@ -20,6 +29,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   const input = document.querySelector('#search-input');
   const status = document.querySelector('.search-status');
   const list = document.querySelector('.search-results');
+  const tags = document.querySelector('.search-tags');
   let pagefind;
   const load = () =>
     (pagefind ??= import('/pagefind/pagefind.js')
@@ -49,6 +59,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     if (query) url.searchParams.set('q', query);
     else url.searchParams.delete('q');
     history.replaceState(history.state, '', url);
+    tags.hidden = Boolean(query.trim());
     if (!query.trim()) {
       list.replaceChildren();
       status.textContent = '';

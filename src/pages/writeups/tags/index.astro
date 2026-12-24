@@ -1,4 +1,5 @@
 ---
+import { titleEdge } from '../../../lib/content';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { tagCounts, tagPath } from '../../../lib/content';
@@ -8,8 +9,8 @@ const tags = tagCounts(await getCollection('writeups'));
 
 <BaseLayout title="Tags" description="Every tag used in the writeups.">
   <main id="main-content" class="wrap listing">
-    <h1 class="page-title">Tags.</h1>
-    <div class="archive-head">
+    <h1 class="page-title" style={titleEdge('Tags.')}>Tags.</h1>
+    <div class="archive-head sign">
       <h2>{tags.length} tags</h2>
     </div>
     <ul class="tag-list">

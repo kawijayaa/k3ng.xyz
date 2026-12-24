@@ -72,7 +72,7 @@ const card = ({ title, kicker, bullet, note }: Card) =>
           box(
             { alignItems: 'center', fontSize: 30 },
             box(
-              { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginRight: 14, color: '#fff', background: bullet.colour, fontSize: 24, fontWeight: 700 },
+              { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginRight: 14, color: bullet.letter === 'W' ? '#000' : '#fff', background: bullet.colour, fontSize: 24, fontWeight: 700 },
               bullet.letter,
             ),
             bullet.name,
@@ -86,7 +86,7 @@ const card = ({ title, kicker, bullet, note }: Card) =>
 const siteCard = () =>
   box(
     { width: '100%', height: '100%', flexDirection: 'column', color: colours.text, background: colours.bg, fontFamily: 'Heros' },
-    box({ padding: '40px 72px 30px', fontSize: 250, fontWeight: 700, lineHeight: 0.85, letterSpacing: -16 }, 'k3ng.'),
+    box({ padding: '40px 72px 30px', fontSize: 250, fontWeight: 700, lineHeight: 0.85, letterSpacing: -12 }, 'k3ng.'),
     box(
       { flexGrow: 1, flexDirection: 'column', justifyContent: 'center', padding: '0 72px', color: colours.fieldText, background: colours.field, fontSize: 46, fontWeight: 700, lineHeight: 1.15, letterSpacing: -1 },
       box({}, 'Forensics enjoyer.'),

@@ -9,4 +9,4 @@ endDate: 2024-12-15
 > 
 > Team Name: cbkadal lives on
 
-A university-only CTF ran by HackTheBox. Competed under the name `cbkadal lives on`, finished 14th place out of 1182 universities.
+A university-only CTF ran by HackTheBox. Competed under the name `cbkadal lives on`, finished 4th place out of 1182 universities.
