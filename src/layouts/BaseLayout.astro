@@ -26,7 +26,7 @@ const {
   published,
   noindex = false,
 } = Astro.props;
-const pageTitle = title ? `${title} | k3ng.xyz` : 'k3ng.xyz: Muhammad Oka, digital forensics and CTFs';
+const pageTitle = title ? `${title} | k3ng.xyz` : 'k3ng.xyz';
 // Search results and link previews cut long descriptions, so end them at a sentence or a word.
 const summary = (() => {
   if (description.length <= 160) return description;
