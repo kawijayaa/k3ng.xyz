@@ -1,5 +1,6 @@
 ---
 title: 101 - Forensics
+description: Extracting PNG files hidden in ICMP packet data with a Scapy script.
 icon: Fingerprint
 tags: [network-forensics, file-recovery, file-formats]
 ---
@@ -10,21 +11,17 @@ Forensics 101
 
 Author: Fedra
 
-### Flag
-
-`TSA{Forensic_101_0d1b25a70976d70f}`
-
 ***
 
 ### Analysis
 
 We are given a packet capture file which contains many ICMP packets. From one of the ICMP packets, we can see that the data transmitted contains the first 16 bytes of a PNG header that is repeated.
 
-![](/images/101_forensics/101_forensics_1.png)
+![Hex dump of an ICMP packet whose data repeats the PNG signature 89 50 4e 47 and the start of an IHDR chunk](/images/101_forensics/101_forensics_1.png)
 
 ### Solution
 
-From the analysis, we need to create a script to get the first 16 bytes of the data from every ICMP packets and parse all the PNG files from that. The resulting PNG files will form a flag.
+From the analysis, we need to create a script to get the first 16 bytes of the data from every ICMP packet and parse all the PNG files from that. The resulting PNG files will form a flag.
 
 ```python
 from scapy.all import *
@@ -46,4 +43,10 @@ for i in range(len(starts)):
         f.write(file)
 ```
 
-![](/images/101_forensics/101_forensics_2.png)
+![File manager showing 34 extracted PNG files, 0.png to 33.png, each containing one character of the flag](/images/101_forensics/101_forensics_2.png)
+
+***
+
+### Flag
+
+`TSA{Forensic_101_0d1b25a70976d70f}`

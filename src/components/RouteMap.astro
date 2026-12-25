@@ -16,9 +16,9 @@ const entries = new Map(
 );
 
 const lines: Record<string, { name: string; letter: string; href: string }> = {
-  competing: { name: 'Competing', letter: 'C', href: '/about#achievements' },
-  writeups: { name: 'Writeups', letter: 'W', href: '/writeups' },
-  organising: { name: 'Organising', letter: 'O', href: '/about#experience' },
+  competing: { name: 'Competing', letter: 'C', href: '/about/#achievements' },
+  writeups: { name: 'Writeups', letter: 'W', href: '/writeups/' },
+  organising: { name: 'Organising', letter: 'O', href: '/about/#experience' },
 };
 // Lines side by side at a station keep this order, so they never cross there.
 const order = Object.keys(lines);
@@ -29,7 +29,7 @@ const events = picked.map((stop) => {
   const rank = entry.find((part) => /winner|place/i.test(part)) ?? '';
   return {
     title: stop.name,
-    href: stop.writeups ? `/writeups/${stop.writeups}` : `/about#${slug(stop.about)}`,
+    href: stop.writeups ? `/writeups/${stop.writeups}/` : `/about/#${slug(stop.about)}`,
     date: stop.month ?? entry[entry.length - 1] ?? '',
     place: /winner/i.test(rank) ? '1' : (rank.match(/\d+/)?.[0] ?? ''),
     rank,

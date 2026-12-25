@@ -11,7 +11,7 @@ These days I also write forensics challenges for events like DownUnderCTF and Cr
 
 ### DownUnderCTF Organiser
 
-Developed forensics challenges for DownUnderCTF since 2025.
+Developed forensics challenges for DownUnderCTF since 2025, including [Fishy Website](https://github.com/DownUnderCTF/Challenges_2025_Public/tree/main/misc/fishy_website).
 
 ### CrikeyCon 11 CTF Crew · Feb 2026
 
@@ -63,6 +63,10 @@ Achieved third place with “AWAVAUATUSH”, consisting of UQ Cyber Squad member
 
 Won with “ADA INDONESIA COY”, a merger of top CTF players from Indonesia.
 
+### HackTheBox University CTF 2024 · 4th Place · Dec 2024
+
+Placed fourth out of 1182 with “cbkadal lives on”.
+
 ### PwC Indonesia Hack A Day 2024 · 2nd Place · Nov 2024
 
 Achieved first runner-up in Indonesia and fourth globally with “Sudah Adakah Yang Gantikank3ng”.
@@ -75,7 +79,7 @@ Achieved second place with “swusjask fans club”, a merger between four top I
 
 Won with “dimas fans club”, a merger between CSUI, HCS, CSI, and CCUG.
 
-### GEMASTIK 2024 Cyber Security · Finalist · Aug 2024
+### GEMASTIK 2024 Cyber Security · Finalist · Sep 2024
 
 Reached the top 20 as “HengkerNgangNgong” and participated in the attack-defense finals at UNNES Semarang.
 

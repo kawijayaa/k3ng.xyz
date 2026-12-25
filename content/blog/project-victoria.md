@@ -2,7 +2,7 @@
 title: Project Victoria Incident Report
 date: 2026-07-01
 thumbnail: /images/project_victoria/project_victoria_2.png
-description: An incident report based on the Project Victoria case from the SOCSIM course.
+description: An incident report based on the Project Victoria case from the SOCsim course.
 ---
 
 # 🕵️ BEC Investigation Report
@@ -119,9 +119,9 @@ FROM socsim-bec1*
 | SORT Received
 | KEEP Received, SenderAddress, RecipientAddress, Subject
 ```
-![](/images/project_victoria/project_victoria_1.png)
+![ES|QL results listing five emails from Dalan Coburn to Donald Anderson, four of them on 7 March about training, the last titled "URGENT: Training"](/images/project_victoria/project_victoria_1.png)
 Upon receiving the evidence of Donald Anderson's mailbox, we are able to locate the contents of the last email in the previous evidence. Based on the contents, we identified a URL that may be used by Dalan Coburn to steal credentials from Donald Anderson.
-![](/images/project_victoria/project_victoria_2.png)
+![Email "URGENT: Training" sent 7 March 2026 02:19:50 UTC, asking Donald to complete cyber training by CoB through a superlegitlogin link](/images/project_victoria/project_victoria_2.png)
 ### 6.2 Initial Access Evidence
 To identify unusual access from the `donald.anderson@wdlabs.com.au` account. We executed a query to consolidate client IP addresses and session IDs from the Microsoft 365 Unified Access Logs and grouped them based on the session ID.
 ```
@@ -133,7 +133,7 @@ FROM socsim-bec1*
 | SORT Count DESC
 | KEEP FirstAccess, MasterSessionId, SourceIps, Count
 ```
-![](/images/project_victoria/project_victoria_3.png)
+![ES|QL results with eight session IDs and their source IPs; the session ending 7cb66d68f1cd has the most events, at 153](/images/project_victoria/project_victoria_3.png)
 After identifying all IP addresses and session IDs used, we ran all IPs to an API to geo-locate the IP. Results from the API concludes that there are multiple IP addresses that is located outside of Melbourne, Australia.
 ```
 IP                     Country        City
@@ -175,7 +175,7 @@ FROM socsim-bec1*
 | LIMIT 1
 | KEEP CreationTime, SourceIp, Workload, Operation
 ```
-![](/images/project_victoria/project_victoria_4.png)
+![ES|QL result with the first UserLoggedIn event from the malicious sessions: 15.135.61.79 on 7 March 2026 at 12:27:32 (UTC+10)](/images/project_victoria/project_victoria_4.png)
 Upon further inspection using the query below, the `002ee01a-6208-9739-8a17-a7adc52c9df8` session ID was only used by the threat actor to log in. Therefore, the investigation will focus on the `002ee01a-a45e-12bb-2b80-7cb66d68f1cd` session ID.
 ```
 FROM socsim-bec1*
@@ -185,7 +185,7 @@ FROM socsim-bec1*
 | KEEP CreationTime, SourceIp, Workload, Operation
 | SORT CreationTime
 ```
-![](/images/project_victoria/project_victoria_5.png)
+![ES|QL results with six AzureActiveDirectory events from 15.135.61.79: two UserLoginFailed followed by four UserLoggedIn](/images/project_victoria/project_victoria_5.png)
 ### 6.3 Email Read Access Evidence
 Using the query below, we identified multiple email's that has been accessed by the threat actor. We suspect that the threat actor is gathering information about the victim and ultimately find their next target.
 ```
@@ -203,7 +203,7 @@ FROM socsim-bec1*
 | KEEP CreationTime, Subject, Type
 | SORT CreationTime
 ```
-![](/images/project_victoria/project_victoria_6.png)
+![ES|QL results with 31 email subjects, the visible rows all logged as MailItemsAccessed with type Bind on 7 and 9 March 2026](/images/project_victoria/project_victoria_6.png)
 ### 6.4 Malicious Inbox Rule Evidence
 To identify the maliciously created inbox rule, we used a query to filter the Unified Access Logs to only return the `New-InboxRule` operation that is responsible for inbox rule creations.
 ```
@@ -213,7 +213,7 @@ FROM socsim-bec1*
 | WHERE source == "ual" AND MasterSessionId == "002ee01a-a45e-12bb-2b80-7cb66d68f1cd" AND Operation == "New-InboxRule"
 | KEEP CreationTime, UserId, Workload, Operation, Parameters.Name, Parameters.Value
 ```
-![](/images/project_victoria/project_victoria_7.png)
+![New-InboxRule event for donald.anderson with From naomi.hunter, MoveToFolder RSS Feeds, Name "." and MarkAsRead True](/images/project_victoria/project_victoria_7.png)
 Based on the results, we determined that the threat actor created an inbox rule called `.` to mark all emails sent by `naomi.hunter@wdlabs.com.au` as read and redirects them to `RSS Feeds`. This tactic is used by the threat actor to hide any alerts or concerned responses sent to the victim.
 ### 6.5 SharePoint Exfiltration Evidence
 We ran a query to return any `FileDownloaded` events on SharePoint from the malicious session ID. After execution, we detected multiple exfiltration events of PDF files from the `Shared Documents` folder of the `WDLabsOperation` SharePoint site.
@@ -225,7 +225,7 @@ FROM socsim-bec1*
 | KEEP CreationTime, SourceIp, ObjectId
 | SORT CreationTime
 ```
-![](/images/project_victoria/project_victoria_8.png)
+![ES|QL results with 14 FileDownloaded events for WDLabsOperations PDFs, from 45.133.5.24, 45.133.5.15 and 173.239.229.83](/images/project_victoria/project_victoria_8.png)
 ### 6.6 Suspicious Email Evidence
 We crafted a query to return the email sent by Donald Anderson to Naomi Hunter after the identified initial access event. We can identify the subject used by the threat actor is `Report`.
 ```
@@ -234,7 +234,7 @@ FROM socsim-bec1*
 | KEEP Received, Subject
 | Sort Received
 ```
-![](/images/project_victoria/project_victoria_9.png)
+![ES|QL result with a single email from Donald Anderson to Naomi Hunter, subject "Report", received 10 March 2026 at 19:51:40 (UTC+10)](/images/project_victoria/project_victoria_9.png)
 From the mailbox evidence, we concluded that the previously mentioned email contains a SharePoint URL. Based on the URL format, we can infer that the URL returns a certain view in the `Shared Documents/Forms` directory of the `WDLabsOperations` SharePoint site.
-![](/images/project_victoria/project_victoria_10.png)
+![Email "Report" to Naomi Hunter saying the requested file is attached, with a link to AllItems.aspx on the WDLabsOperations SharePoint site](/images/project_victoria/project_victoria_10.png)
 

@@ -1,28 +1,45 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import { cleanId, readingTime } from '../../lib/content';
+import NextStop from '../../components/NextStop.astro';
+import { getImage } from 'astro:assets';
+import { cleanId, readingTime, sortedPosts } from '../../lib/content';
+import { contentImage } from '../../lib/images';
 
 export async function getStaticPaths() {
-  return (await getCollection('blog')).map((entry) => ({
+  return sortedPosts(await getCollection('blog')).map((entry, index, posts) => ({
     params: { slug: cleanId(entry.id) },
-    props: { entry },
+    // The next stop is the post before this one.
+    props: { entry, next: posts[index + 1] },
   }));
 }
 
-const { entry } = Astro.props;
+const { entry, next } = Astro.props;
 const { Content, headings } = await render(entry);
+const thumbnail = await contentImage(entry.data.thumbnail);
+// Link previews don't all read WebP.
+const width = Math.min(1200, thumbnail.width);
+const size = { width, height: Math.min(thumbnail.height, Math.round((width * 630) / 1200)) };
+const preview = await getImage({ src: thumbnail, ...size, fit: 'cover', format: 'jpg' });
 ---
 
 <ArticleLayout
   title={entry.data.title}
   description={entry.data.description}
-  image={entry.data.thumbnail}
+  image={preview.src}
+  imageSize={size}
   section="Blog"
-  sectionHref="/blog"
+  sectionHref="/blog/"
   date={entry.data.date}
   minutes={readingTime(entry.body)}
   headings={headings}
 >
   <Content />
+  <div class="article-end" slot="after" data-pagefind-ignore>
+    {next ? (
+      <NextStop href={`/blog/${cleanId(next.id)}/`} label="Next stop" title={next.data.title} />
+    ) : (
+      <NextStop href="/blog/" label="End of the line" title="All posts" />
+    )}
+  </div>
 </ArticleLayout>

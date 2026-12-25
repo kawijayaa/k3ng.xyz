@@ -1,5 +1,6 @@
 ---
 title: Books Gallery
+description: Bypassing a case-sensitive blacklist in a Go web app to read a file from MySQL with a union-based SQL injection.
 icon: Globe
 tags: [sql-injection, file-read]
 ---
@@ -10,15 +11,11 @@ Author : anakmamah
 
 Lately, Pak Vincent has enjoyed reading books, but when he tried to search for a specific book, he realized that a feature was missing. He wondered why it had disappeared, especially since he was about to use it to find the book he wanted to read.
 
-### Flag
-
-`HOLOGY7{8uKu_@d41ah_J3nd3la_dUn1A_uW4W}`
-
 ***
 
 ### Analysis
 
-We are given a full source-code of a website written in Go. Looking at the `docker-compose.yml` file, we can see that the flag is stored on the database container meaning that we could use an SQL injection to solve this challenge. And also, the database for this challenge is using MySQL, so that could be important later on.
+We are given the full source code of a website written in Go. Looking at the `docker-compose.yml` file, we can see that the flag is stored on the database container meaning that we could use an SQL injection to solve this challenge. And also, the database for this challenge is using MySQL, so that could be important later on.
 
 ```yaml
 # snip
@@ -39,7 +36,7 @@ We are given a full source-code of a website written in Go. Looking at the `dock
 # snip
 ```
 
-From the `ShowBooks` controller, we can see that the parameters are concatenated to the query meaning that we could inject SQL statements to it. But, there is a `SanitizeData` function that implement some sort of blacklisting.
+From the `ShowBooks` controller, we can see that the parameters are concatenated to the query meaning that we could inject SQL statements into it. But, there is a `SanitizeData` function that implements some sort of blacklisting.
 
 ```go
 // snip
@@ -121,10 +118,16 @@ One problem with the sanitization is that the replacement does not account for c
 
 The payload is a basic union-based SQL injection but we will open the `flag.txt` file and output it on one of the rows.
 
-```
+```sql
 ' union select 1,load_file(unhex('2f7661722f6c69622f6d7973716c2d66696c65732f666c61672e747874')),1,1 from users %23
 ```
 
 Then we just use that as our `query` and the flag will be printed out!
 
-![Flag is shown after inputting payload](/images/books_gallery/books_gallery_1.png)
+![Books Galery page where the last book's title is the flag, returned by the injected query](/images/books_gallery/books_gallery_1.png)
+
+***
+
+### Flag
+
+`HOLOGY7{8uKu_@d41ah_J3nd3la_dUn1A_uW4W}`

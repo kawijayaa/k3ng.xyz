@@ -1,5 +1,6 @@
 ---
 title: kode-viewer
+description: Injecting an isAdmin key into a Redis-backed Nest.js app and using the stored kode's ID as a session token to read private kode.
 icon: Globe
 tags: [auth-bypass, redis]
 ---
@@ -14,7 +15,7 @@ by vidner
 
 ### Analysis
 
-We are given full source-code of a website built using Nest.js. From the `docker-compose.yml` we can infer that the database used for this challenge is Redis.
+We are given the full source code of a website built using Nest.js. From the `docker-compose.yml` we can infer that the database used for this challenge is Redis.
 
 ```yaml
 services:
@@ -36,7 +37,7 @@ services:
       - ./redis-data:/data
 ```
 
-From the `kode.services.ts` file, we could see that the `create` function uses the whole `payload` argument and expands them when sending it to the Redis database. This is dangerous since we can add new keys outside of the `KodeDTO` type. The `payload` is not checked against the `KodeDTO` type since types are only a suggestion in TypeScript, rather than a strict rule.
+From the `kode.services.ts` file, we could see that the `create` function uses the whole `payload` argument and expands it when sending it to the Redis database. This is dangerous since we can add new keys outside of the `KodeDTO` type. The `payload` is not checked against the `KodeDTO` type since types are only a suggestion in TypeScript, rather than a strict rule.
 
 ```typescript
 // snip
@@ -48,7 +49,7 @@ From the `kode.services.ts` file, we could see that the `create` function uses t
 // snip
 ```
 
-On the `list` function, we can see that we could only see our own kode if we are not an admin. But if we are an admin, we can see every kode on the database. So we would probably want to be an admin to get the flag.
+In the `list` function, we can see that we could only see our own kode if we are not an admin. But if we are an admin, we can see every kode in the database. So we would probably want to be an admin to get the flag.
 
 ```typescript
 // snip
@@ -63,7 +64,7 @@ async list(user: Session) {
 
 ### Solution
 
-To somehow overwrite the user, we need to look at how the session is implemented. The session token is just a random UUIDv4 and no sanitization is applied to it.&#x20;
+To somehow overwrite the user, we need to look at how the session is implemented. The session token is just a random UUIDv4 and no sanitisation is applied to it.
 
 ```typescript
 // snip
@@ -72,7 +73,7 @@ To somehow overwrite the user, we need to look at how the session is implemented
 // snip
 ```
 
-Therefore, we can use a kode ID as a session token, where that kode is injected with an `isAdmin` with a value of `True` . This exploit is possible because of Redis, where it does not have a concept of tables. This means that if different types of objects are using the same database, the key must be identifiable to that type and also checked rigorously to avoid collisions like what is happening in this case.
+Therefore, we can use a kode ID as a session token, where that kode is injected with an `isAdmin` with a value of `True`. This exploit is possible because of Redis, which does not have a concept of tables. This means that if different types of objects are using the same database, the key must be identifiable to that type and also checked rigorously to avoid collisions like what is happening in this case.
 
 ```python
 r = requests.post(f"http://{ip}:{port}/kode",
@@ -146,7 +147,7 @@ for flag_url in flag_urls:
 
 ### Patch
 
-Since the culprit is the `create` function, we can patch it to only insert the keys that is defined by `KodeDTO`.&#x20;
+Since the culprit is the `create` function, we can patch it to only insert the keys that are defined by `KodeDTO`.
 
 ```typescript
 // snip
@@ -158,4 +159,4 @@ Since the culprit is the `create` function, we can patch it to only insert the k
 // snip
 ```
 
-But after the competition, we realized that there are other exploits other than ours. So the true patch is to not use Redis as your main database xD.
+But after the competition, we realised that there were exploits other than ours. So the true patch is to not use Redis as your main database xD.

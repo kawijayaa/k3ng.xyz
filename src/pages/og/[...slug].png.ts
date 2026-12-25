@@ -36,7 +36,7 @@ export async function getStaticPaths() {
   };
   return [
     { params: { slug: 'site' }, props: { card: 'site' as const } },
-    ...all.map((entry) => ({ params: { slug: writeupPath(entry).slice(1) }, props: { card: writeupCard(entry) } })),
+    ...all.map((entry) => ({ params: { slug: writeupPath(entry).slice(1, -1) }, props: { card: writeupCard(entry) } })),
   ];
 }
 

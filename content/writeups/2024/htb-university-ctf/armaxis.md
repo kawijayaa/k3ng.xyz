@@ -1,5 +1,6 @@
 ---
 title: Armaxis
+description: Resetting the admin's password with another user's token, then injecting a command through a Markdown image to read the flag.
 icon: Globe
 tags: [auth-bypass, rce]
 ---
@@ -7,10 +8,6 @@ tags: [auth-bypass, rce]
 ### Challenge Description
 
 In the depths of the Frontier, Armaxis powers the enemy’s dominance, dispatching weapons to crush rebellion. Fortified and hidden, it controls vital supply chains. Yet, a flaw whispers of opportunity, a crack to expose its secrets and disrupt their plans. Can you breach Armaxis and turn its power against tyranny?
-
-### Flag
-
-`HTB{l00k0ut_f0r_m4rkd0wn_LF1_1n_w1ld!_f7125778561f21b811f1aa33462db200}`
 
 ***
 
@@ -103,7 +100,7 @@ router.post("/weapons/dispatch", authenticate, async (req, res) => {
 });
 ```
 
-The POST handler also calls the `parseMarkdown`function, where any images on the markdown will be accessed using the `curl`command. But the command execution is not sanitized, therefore vulnerable to command injection. Then the result of the command execution will be stored as Base64 and rendered on an `img`tag.
+The POST handler also calls the `parseMarkdown` function, where any images in the markdown will be accessed using the `curl` command. But the command execution is not sanitised, and is therefore vulnerable to command injection. Then the result of the command execution will be stored as Base64 and rendered in an `img` tag.
 
 ```javascript
 const MarkdownIt = require('markdown-it');
@@ -132,7 +129,7 @@ function parseMarkdown(content) {
 module.exports = { parseMarkdown };
 ```
 
-On the `database.js`file, we can see that it inserts a default admin user with a random password. We can use `admin@armaxis.htb` when resetting the admin's password.
+In the `database.js` file, we can see that it inserts a default admin user with a random password. We can use `admin@armaxis.htb` when resetting the admin's password.
 
 ```javascript
 async function initializeDatabase() {
@@ -234,28 +231,34 @@ CMD ["supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
 
 ### Solution
 
-First off, we need to register a new account using the email we have on the mail client.&#x20;
+First off, we need to register a new account using the email we have on the mail client.
 
-![](/images/armaxis/armaxis_1.png)
+![Armaxis login page with the test@email.htb address and a password filled in, above the Login and Register buttons](/images/armaxis/armaxis_1.png)
 
-After registering, we need go through the reset password mechanism, entering `test@email.htb`as our email.
+After registering, we need to go through the reset password mechanism, entering `test@email.htb` as our email.
 
-![](/images/armaxis/armaxis_2.png)
+![Armaxis Reset Password form with the test@email.htb address filled in and a Request Code button](/images/armaxis/armaxis_2.png)
 
 After requesting a code, we will receive the code on our mail client.
 
-![](/images/armaxis/armaxis_3.png)
+![Inbox with an email from noreply@frontier.com to test@email.htb containing a 32-character password reset token](/images/armaxis/armaxis_3.png)
 
-Now, we need to start over the reset password mechanism but now entering `admin@armaxis.htb`as the email and using the token from when we are trying to reset `test@email.htb`.
+Now, we need to start the reset password mechanism over but now entering `admin@armaxis.htb` as the email and using the token from when we were trying to reset `test@email.htb`.
 
-![](/images/armaxis/armaxis_4.png)
+![Reset Password dialog with the emailed token and a new password filled in, over a form with the admin's email address](/images/armaxis/armaxis_4.png)
 
-After logging in, we can dispatch a new weapon and injecting a command using markdown images on the note.
+After logging in, we can dispatch a new weapon and inject a command using markdown images in the note.
 
-![](/images/armaxis/armaxis_5.png)
+![Weapon dispatch form whose Markdown note is an image with the URL 300.0.0.0; cat /flag.txt](/images/armaxis/armaxis_5.png)
 
-Then, the flag will be stored as a Base64 on the image source.
+Then, the flag will be stored as Base64 in the image source.
 
-![](/images/armaxis/armaxis_6.png)
+![Browser dev tools showing the dispatched weapon's img tag, with a Base64 data URI starting with SFRCe2w as its source](/images/armaxis/armaxis_6.png)
 
-![](/images/armaxis/armaxis_7.png)
+![CyberChef decoding the image's Base64 data to reveal the flag](/images/armaxis/armaxis_7.png)
+
+***
+
+### Flag
+
+`HTB{l00k0ut_f0r_m4rkd0wn_LF1_1n_w1ld!_f7125778561f21b811f1aa33462db200}`

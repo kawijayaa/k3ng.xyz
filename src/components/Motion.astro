@@ -24,7 +24,7 @@
       left: 0;
       width: 100%;
       height: 4px;
-      background: var(--accent);
+      background: var(--bar, var(--accent));
       transform-origin: 0 50%;
       /* Empty on pages too short to scroll, where the timeline never runs. */
       transform: scaleX(0);
@@ -34,6 +34,11 @@
       animation-fill-mode: both;
       animation-timeline: scroll(root);
     }
+    /* On a challenge, in the colour of its line. */
+    body:has(.article.cat-forensics) { --bar: var(--cat-forensics); }
+    body:has(.article.cat-web) { --bar: var(--cat-web); }
+    body:has(.article.cat-pwn) { --bar: var(--cat-pwn); }
+    body:has(.article.cat-boot2root) { --bar: var(--cat-boot2root); }
     @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   }
 

@@ -1,5 +1,6 @@
 ---
 title: Freedom
+description: Using SQL injection in MuraCMS to reset the admin password, running commands through a plugin, then reaching the Windows host's files from WSL.
 icon: Server
 tags: [sql-injection, auth-bypass, privilege-escalation]
 ---
@@ -8,27 +9,21 @@ tags: [sql-injection, auth-bypass, privilege-escalation]
 
 In these challenging times, the voices of freedom are growing fainter. Help us identify potential vulnerabilities in our systems so we can safeguard them against the Frontier Board, which seeks to silence any dissenting opinions. Allow up to 3 minutes for all the services to properly boot.
 
-### Flags
-
-User flag: `HTB{c4n_y0u_pl34as3_cr4ck?}`
-
-Root flag: `HTB{l34ky_h4ndl3rs_4th3_w1n}`
-
 ***
 
 ### Enumeration
 
 We start with `nmap` per usual, and we found an HTTP server, a DNS server and multiple services for Active Directory.
 
-![](/images/freedom/freedom_1.png)
+![nmap results showing DNS on port 53, Apache 2.4.52 on port 80, and Kerberos, LDAP and RPC services on a Windows host named DC1](/images/freedom/freedom_1.png)
 
 After setting the hostname of this IP to `freedom.htb`, we can now access the website.
 
-![](/images/freedom/freedom_2.png)
+![Freedom Blog home page with a search box and a large science fiction illustration of a figure facing a glowing portal](/images/freedom/freedom_2.png)
 
 From the HTML source code, we can see that this website is built using MuraCMS, evident from the JS and CSS files imported to the HTML.
 
-![](/images/freedom/freedom_3.png)
+![HTML source loading mura.7.1.min.css, mura.7.1.skin.css and mura.js, each with the version parameter 7.4.5](/images/freedom/freedom_3.png)
 
 After some research, I have found an [SQL Injection vulnerability](https://github.com/Stuub/CVE-2024-32640-SQLI-MuraCMS?tab=readme-ov-file#details) on this website. With this injection, I managed to dump every table using the script below. Credits to NeoZap for creating this script.
 
@@ -123,7 +118,7 @@ def fetch_all_tables():
 fetch_all_tables()
 ```
 
-One interesting table is `tusers`since all user information is stored there. We can see that there is an admin account present.
+One interesting table is `tusers` since all user information is stored there. We can see that there is an admin account present.
 
 ```json
 // cut and formatted for brevity
@@ -175,19 +170,19 @@ One interesting table is `tusers`since all user information is stored there. We 
 
 ### Initial Access
 
-After obtaining this information I realized since this is a CMS, there could be a reset password mechanism in place. Turns out, there is on the admin login on `http://freedom.htb/admin`.
+After obtaining this information, I realised that since this is a CMS, there could be a reset password mechanism in place. Turns out, there is one on the admin login on `http://freedom.htb/admin`.
 
-![](/images/freedom/freedom_4.png)
+![Masa CMS password recovery form asking for an email address](/images/freedom/freedom_4.png)
 
-After entering the admin email and re-running the table dump script, I have found that the `tredirects`table will store the URL to edit the profile.
+After entering the admin email and re-running the table dump script, I have found that the `tredirects` table will store the URL to edit the profile.
 
-![](/images/freedom/freedom_5.png)
+![Script output for the tredirects table, showing a freedom.htb/admin URL with the cEditProfile.edit action, a returnID and a returnUserID](/images/freedom/freedom_5.png)
 
 When accessing the URL, we can now reset the admin's password to persist our access.
 
-![](/images/freedom/freedom_6.png)
+![Edit Profile page in the CMS, logged in as Admin User with the email admin@freedom.htb](/images/freedom/freedom_6.png)
 
-CMS applications usually have some sort of plugin systems, and that is also the case for Mura/MasaCMS. Since plugins are executable, we can leverage this to get some sort of RCE. I have made (re: asked ChatGPT to make me one) a MasaCMS plugin to run shell commands.
+CMS applications usually have some sort of plugin system, and that is also the case for Mura/MasaCMS. Since plugins are executable, we can leverage this to get some sort of RCE. I have made (re: asked ChatGPT to make me one) a MasaCMS plugin to run shell commands.
 
 ```html
 <!--- execute.cfm --->
@@ -211,7 +206,7 @@ CMS applications usually have some sort of plugin systems, and that is also the 
 </cftry>
 ```
 
-And MasaCMS also needs a `config.xml.cfm`file on the `plugins/` directory. I basically stole this from the documentation.
+And MasaCMS also needs a `config.xml.cfm` file in the `plugins/` directory. I basically stole this from the documentation.
 
 ```html
 <plugin>
@@ -235,24 +230,32 @@ And MasaCMS also needs a `config.xml.cfm`file on the `plugins/` directory. I bas
 </plugin>
 ```
 
-After zipping the files together and adding a new plugin, we can access it on `http://freedom.htb/plugins/MyFirstPlugin/index.cfm?cmd=<your command>` .
+After zipping the files together and adding a new plugin, we can access it on `http://freedom.htb/plugins/MyFirstPlugin/index.cfm?cmd=<your command>`.
 
-![](/images/freedom/freedom_7.png)
+![Browser at /plugins/MyFirstPlugin/index.cfm?cmd=whoami, where the plugin outputs root](/images/freedom/freedom_7.png)
 
 From here, we can make our access easier by using a reverse shell.
 
-![](/images/freedom/freedom_8.png)
+![Netcat listener on port 9001 receiving a connection from 10.129.243.218, where whoami returns root](/images/freedom/freedom_8.png)
 
 ### Sandbox Escape
 
-We got stuck here for a while since I cannot find the root flag or user flag anywhere, until my teammate NeoZap found something inside the `/etc/resolv.conf`file.
+We got stuck here for a while since I could not find the root flag or user flag anywhere, until my teammate NeoZap found something inside the `/etc/resolv.conf` file.
 
-![](/images/freedom/freedom_9.png)
+![Contents of /etc/resolv.conf on DC1, with a comment saying the file was automatically generated by WSL](/images/freedom/freedom_9.png)
 
-This means this Linux instance is actually hosted on a Windows machine. So it could mean that the flags are actually in the Windows part of the host machine. To access the host Windows filesystem, we can access it from the `/mnt/c` directory. And from there we can get the user flag on the `j.bret`'s Desktop directory.
+This means this Linux instance is actually hosted on a Windows machine. So it could mean that the flags are actually in the Windows part of the host machine. To access the host Windows filesystem, we can access it from the `/mnt/c` directory. And from there we can get the user flag in `j.bret`'s Desktop directory.
 
-![](/images/freedom/freedom_10.png)
+![Root shell on DC1 in /mnt/c/Users, where cat j.bret/Desktop/user.txt prints the user flag](/images/freedom/freedom_10.png)
 
-The root flag is going to be on the `Administrator`'s (duh) Desktop directory.
+The root flag is going to be in the `Administrator`'s (duh) Desktop directory.
 
-![](/images/freedom/freedom_11.png)
+![Root shell on DC1 where cat /mnt/c/Users/Administrator/Desktop/root.txt prints the root flag](/images/freedom/freedom_11.png)
+
+***
+
+### Flags
+
+User flag: `HTB{c4n_y0u_pl34as3_cr4ck?}`
+
+Root flag: `HTB{l34ky_h4ndl3rs_4th3_w1n}`

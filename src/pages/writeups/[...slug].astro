@@ -30,16 +30,22 @@ const position = siblings.findIndex((item) => item.id === entry.id);
 const next = siblings[position + 1];
 const { Content, headings } = await render(entry);
 const facts = competitionFacts(isCompetition ? entry.body : '');
+// Shown by search engines and link previews.
+const description = entry.data.description ?? (isCompetition
+  ? `Writeups from ${entry.data.title}: ${children.map((item) => item.data.title).join(', ')}.`
+  : undefined);
 const hasFacts = Boolean(facts.place || facts.team);
 ---
 
 <ArticleLayout
   title={entry.data.title}
-  description={entry.data.description}
-  image={`/og${writeupPath(entry)}.png`}
+  pageTitle={isCompetition || !competition ? undefined : `${entry.data.title} (${competition.data.title})`}
+  description={description}
+  showDescription={false}
+  image={`/og${writeupPath(entry).slice(0, -1)}.png`}
   section={isCompetition ? 'Writeups' : competition?.data.title ?? 'Writeups'}
-  sectionHref={isCompetition || !competition ? '/writeups' : `/writeups/${cleanId(competition.id).replace(/\/index$/, '')}`}
-  date={isCompetition ? entry.data.date : undefined}
+  sectionHref={isCompetition || !competition ? '/writeups/' : writeupPath(competition)}
+  date={isCompetition ? entry.data.date : competition?.data.date}
   endDate={isCompetition ? entry.data.endDate : undefined}
   minutes={isCompetition ? undefined : readingTime(entry.body)}
   category={entry.data.icon ? categories[entry.data.icon] : undefined}

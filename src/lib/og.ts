@@ -86,7 +86,7 @@ const card = ({ title, kicker, bullet, note }: Card) =>
 const siteCard = () =>
   box(
     { width: '100%', height: '100%', flexDirection: 'column', color: colours.text, background: colours.bg, fontFamily: 'Heros' },
-    box({ padding: '40px 72px 30px', fontSize: 250, fontWeight: 700, lineHeight: 0.85, letterSpacing: -12 }, 'k3ng.'),
+    box({ padding: '16px 72px 36px', fontSize: 250, fontWeight: 700, lineHeight: 1.1, letterSpacing: -12 }, 'k3ng.'),
     box(
       { flexGrow: 1, flexDirection: 'column', justifyContent: 'center', padding: '0 72px', color: colours.fieldText, background: colours.field, fontSize: 46, fontWeight: 700, lineHeight: 1.15, letterSpacing: -1 },
       box({}, 'Forensics enjoyer.'),

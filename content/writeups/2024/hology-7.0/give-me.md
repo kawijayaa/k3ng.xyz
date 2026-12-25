@@ -1,5 +1,6 @@
 ---
 title: give me
+description: Overflowing a gets() buffer in a menu program to unlock a hidden add credits feature and reach the function that prints the flag.
 icon: Binary
 tags: [buffer-overflow, reverse-engineering]
 ---
@@ -10,15 +11,11 @@ Author : anakmamah
 
 Maafkan soal yang gampang ini 🙏🏻, probset nya skill issue
 
-### Flag
-
-`HOLOGY7{1ts_4lw4ys_0v3rfl0w_Vu1n_h3R3}`
-
 ***
 
 ### Analysis and Solution
 
-We are given an executable, so we need to decompile it using Ghidra. From the decompilation results, we are given a menu application where we can register, login, view profile, logout and exit.
+We are given an executable, so we need to decompile it using Ghidra. From the decompilation results, we are given a menu application where we can register, log in, view profile, log out and exit.
 
 ```c
   // snip
@@ -45,7 +42,7 @@ switchD_001016e4_caseD_5:
     // snip
 ```
 
-From the `login` function, we can see a `gets` function called to get the password. Which means this function is vulnerable to a buffer overflow attack. From the code flow, we can infer if our username is `A` and our password is `s3cr3tpass` and our `local_c` value is `yek`, then we can access a new feature to add credits.
+From the `login` function, we can see a `gets` function called to get the password, which means this function is vulnerable to a buffer overflow attack. From the code flow, we can infer that if our username is `A` and our password is `s3cr3tpass` and our `local_c` value is `yek`, then we can access a new feature to add credits.
 
 ```c
 void login(char *param_1,undefined4 *param_2,undefined4 *param_3)
@@ -81,7 +78,7 @@ void login(char *param_1,undefined4 *param_2,undefined4 *param_3)
 }
 ```
 
-Since the program does not change the `local_c` variable, we need to leverage a buffer overflow to overwrite the `local_c` variable. To do that, we need to put in `s3cr3tpass`  where this is the value we need to have to pass the `strcmp` check. Then we need to concatenate 34 null bytes, where 34 is the array size of `local_38` subtracted by the length of `s3cr3tpass`. The null bytes acts as the string termination character while also filling up our buffer. Then we need to concatenate `yek` to pass the `local_c` check. But since the payload will be interpreted using little-endian, we will concatenate `key` instead.
+Since the program does not change the `local_c` variable, we need to leverage a buffer overflow to overwrite the `local_c` variable. To do that, we need to put in `s3cr3tpass`, which is the value we need to have to pass the `strcmp` check. Then we need to concatenate 34 null bytes, where 34 is the array size of `local_38` minus the length of `s3cr3tpass`. The null bytes act as the string termination character while also filling up our buffer. Then we need to concatenate `yek` to pass the `local_c` check. But since the payload will be interpreted using little-endian, we will concatenate `key` instead.
 
 ```python
 # Password Payload
@@ -138,3 +135,9 @@ r.sendline(b"3735991189")
 
 print(re.findall(r"HOLOGY7{.*}", r.recv().decode())[0])
 ```
+
+***
+
+### Flag
+
+`HOLOGY7{1ts_4lw4ys_0v3rfl0w_Vu1n_h3R3}`

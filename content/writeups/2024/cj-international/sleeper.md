@@ -1,5 +1,6 @@
 ---
 title: Sleeper
+description: Tracing a malicious screensaver that sends AES-encrypted screenshots over HTTP, then decrypting them from the packet capture.
 icon: Fingerprint
 tags: [network-forensics, malware-analysis, reverse-engineering, powershell, cryptography]
 ---
@@ -10,25 +11,21 @@ Author: Blacowhait
 
 Wareth is a person who always leaving her laptop without sleep, lock, or anything he doing self. He only depend to windows feature for automate handle her laptop. Someday he cant access her account! he said he dont do anything suspicious, but few hours ago he install an app for internet. Can you helpp?!
 
-### Flag
-
-`CJ{stealer_everywhere__becareful_what_in/on/at_internet}`
-
 ***
 
 ### Analysis
 
 We are given a network packet capture file and an `ad1` image file. From the packet capture, we can infer that data is transmitted using HTTP through the query parameter. The last part of the key contains the index and the value contains the data itself.
 
-![Query parameter from Wireshark](/images/sleeper/sleeper_1.png)
+![Wireshark showing an HTTP request whose vBRqSiWY0 query parameter holds a long Base64 value](/images/sleeper/sleeper_1.png)
 
-After analyzing the disk image, we found new files on the `C:\Windows\SysWOW64` directory. One is a screensaver file and another an executable.
+After analysing the disk image, we found new files in the `C:\Windows\SysWOW64` directory. One is a screensaver file and the other an executable.
 
-![Files on C:\Windows\SysWOW64](/images/sleeper/sleeper_2.png)
+![File listing of C:\Windows\SysWOW64 with sconsvr.scr and chkmnt.exe, both dated 26 October 2024](/images/sleeper/sleeper_2.png)
 
-The `chkmnt.exe` executable is just a normal screen capture application. But the `sconsvr.scr` file is interesting. Since `.scr` files are basically PE executables, we can reverse-engineer it using DNSpy.
+The `chkmnt.exe` executable is just a normal screen capture application. But the `sconsvr.scr` file is interesting. Since `.scr` files are basically PE executables, we can reverse-engineer it using dnSpy.
 
-From DNSpy, we found a resource called `ss-all-proc.ps1` inside the executable. This script will take a screenshot of every process, encrypts them using AES, and then sends it as an HTTP request just like the one we found on the packet capture.
+From dnSpy, we found a resource called `ss-all-proc.ps1` inside the executable. This script will take a screenshot of every process, encrypt them using AES, and then send them as HTTP requests just like the ones we found on the packet capture.
 
 Credits to **aster** for finding these files.
 
@@ -110,7 +107,7 @@ $scrnsave = "C:\Windows\SysWOW64\angi.exe"
 Invoke-Expression $scrnsave
 ```
 
-We can see that the IV will be prefixed when the data is sent using HTTP, but how do we actually get the key? Turns out the key and IV will be exactly the same, since we are using the same seed from the `HKCU:\Control Panel\Desktop\ScreenSaveTimeout` registry key.&#x20;
+We can see that the IV will be prefixed when the data is sent using HTTP, but how do we actually get the key? Turns out the key and IV will be exactly the same, since we are using the same seed from the `HKCU:\Control Panel\Desktop\ScreenSaveTimeout` registry key.
 
 ```powershell
 # snip
@@ -128,9 +125,9 @@ We can see that the IV will be prefixed when the data is sent using HTTP, but ho
 
 ### Solution
 
-The goal is that we need to decrypt the query parameter value from the HTTP packet using AES with the key and IV from the first 16 characters of the data, and assemble them based on the index on the query parameter key. After creating a script for that, we will get the flag from one of the screen captures.
+The goal is to decrypt the query parameter value from the HTTP packet using AES with the key and IV from the first 16 bytes of the data, and assemble them based on the index on the query parameter key. After creating a script for that, we will get the flag from one of the screen captures.
 
-![Screenshot containing the flag](/images/sleeper/sleeper_3.png)
+![Recovered screen capture of a Notepad window with the user name wareth and the flag as the password](/images/sleeper/sleeper_3.png)
 
 ### Solver Script
 
@@ -176,3 +173,9 @@ for p in packets:
 
                 res[index] = payload
 ```
+
+***
+
+### Flag
+
+`CJ{stealer_everywhere__becareful_what_in/on/at_internet}`

@@ -1,9 +1,9 @@
 ---
 const pathname = Astro.url.pathname;
 const links = [
-  { href: '/blog', label: 'Blog' },
-  { href: '/writeups', label: 'Writeups' },
-  { href: '/about', label: 'About' },
+  { href: '/blog/', label: 'Blog' },
+  { href: '/writeups/', label: 'Writeups' },
+  { href: '/about/', label: 'About' },
 ];
 ---
 
@@ -15,7 +15,7 @@ const links = [
         <a href={href} aria-current={pathname.startsWith(href) ? 'page' : undefined}>{label}</a>
       ))}
     </nav>
-    <a class="header-search" href="/search" aria-current={pathname.startsWith('/search') ? 'page' : undefined}>
+    <a class="header-search" href="/search/" aria-current={pathname.startsWith('/search') ? 'page' : undefined}>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" /><path d="M15 15l6 6" /></svg>
       <span>Search</span>
     </a>

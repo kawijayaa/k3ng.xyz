@@ -2,19 +2,16 @@
 title: Whale
 icon: Fingerprint
 tags: [docker, log-analysis, cryptography]
+description: Recovering uploaded files and their AES keys from Docker build data, container logs and overlay2 storage in a Linux filesystem dump.
 ---
 
 ### Challenge Description
 
 Someone broke into our application server. Could you help to investigate what they did?
 
-[https://drive.google.com/file/d/1du2MDOLldM3d\_akDkIxypSStuaOSuDP6/view?usp=sharing](https://drive.google.com/file/d/1du2MDOLldM3d_akDkIxypSStuaOSuDP6/view?usp=sharing)
+[Challenge files (Google Drive)](https://drive.google.com/file/d/1du2MDOLldM3d_akDkIxypSStuaOSuDP6/view?usp=sharing)
 
 Author: farisv
-
-### Flag
-
-`CJ{dae071f96aadfb8c2417ed6715711cb9e36e6c1e}`
 
 ***
 
@@ -50,13 +47,13 @@ EXPOSE 5000
 ENTRYPOINT ["python", "app.py"]
 ```
 
-From this file, we can infer that this Docker image will download two files from Pastebin based on the given `ID1` and `ID2` arguments. To locate the values used as `ID1` and `ID2`, we need to dig deeper into the filesystem to find files related to the Docker engine. Turns out that is stored on the `/var/lib/docker` directory. To ease the search of our `ID1` and `ID2` we can use `grep` to recursively search `ID1`and `ID2`.
+From this file, we can infer that this Docker image will download two files from Pastebin based on the given `ID1` and `ID2` arguments. To locate the values used as `ID1` and `ID2`, we need to dig deeper into the filesystem to find files related to the Docker engine. Turns out that they are stored in the `/var/lib/docker` directory. To ease the search of our `ID1` and `ID2` we can use `grep` to recursively search `ID1` and `ID2`.
 
-![](/images/whale/whale_1.png)
+![Live grep for "ID1=" across the Docker files, with a BuildKit blob preview showing ID1=YJqeFMMv and ID2=RaVtFnw9](/images/whale/whale_1.png)
 
-From the screenshot above, we can find the value of `ID1`and `ID2` stored in one of the BuildKit blobs. After accessing the Pastebin links using the found IDs, we found that the first link will contain the first part of our flag.
+From the screenshot above, we can find the value of `ID1` and `ID2` stored in one of the BuildKit blobs. After accessing the Pastebin links using the found IDs, we found that the first link will contain the first part of our flag.
 
-![](/images/whale/whale_2.png)
+![Raw Pastebin page for YJqeFMMv containing "Part 1: CJ{dae071f96aad"](/images/whale/whale_2.png)
 
 The second file contains the main Python code that will run on the image.
 
@@ -106,23 +103,23 @@ if __name__ == '__main__':
   app.run(debug=True)
 ```
 
-The main functionality of this code is that if someone would access the `/upload` endpoint with a POST request, the uploaded file will be encrypted with AES ECB with the value of the query parameter `b` as the key and then saved to a location defined by the value of the query parameter `a`. If the `b` query parameter is not supplied, then the file will not be encrypted. From this information, we need to somehow recover the logs of this container and also recover the saved files of this container.
+The main functionality of this code is that if someone accesses the `/upload` endpoint with a POST request, the uploaded file will be encrypted with AES ECB with the value of the query parameter `b` as the key and then saved to a location defined by the value of the query parameter `a`. If the `b` query parameter is not supplied, then the file will not be encrypted. From this information, we need to somehow recover the logs of this container and also recover the saved files of this container.
 
 After searching for a while, the logs are actually stored in `/var/lib/docker/containers/4e5f2fa4c43bba8c3123d068f2ec24e4399a860113d41cccbeb75c428cb04ebf/4e5f2fa4c43bba8c3123d068f2ec24e4399a860113d41cccbeb75c428cb04ebf-json.log`.
 
-![](/images/whale/whale_3.png)
+![Docker container log showing POST /upload requests with the file path and, for most of them, the AES key in the query string](/images/whale/whale_3.png)
 
-From the logs above, we can see all of the files that is saved and their encryption keys, except for `/tmp/interesting` where that file is actually not encrypted. We can also see that most of the files will be stored in the `/tmp` directory. To retrieve the saved files, we need to locate the last state of the container.
+From the logs above, we can see all of the files that are saved and their encryption keys, except for `/tmp/interesting` where that file is actually not encrypted. We can also see that most of the files will be stored in the `/tmp` directory. To retrieve the saved files, we need to locate the last state of the container.
 
-After another searching, we found that the files are saved in `/var/lib/docker/overlay2/473883c2dc201325561e7ad936c8aacc8aa3f6e6dac46911adc4479c0059fb77/diff`.
+After another search, we found that the files are saved in `/var/lib/docker/overlay2/473883c2dc201325561e7ad936c8aacc8aa3f6e6dac46911adc4479c0059fb77/diff`.
 
-![](/images/whale/whale_4.png)
+![Directory listing of the recovered files: h3r3, interesting, n0, test, uploaded_file, w00t, what and what2, each with a ._ counterpart](/images/whale/whale_4.png)
 
 Since we already know that the `interesting` file is not encrypted, we can open that file first and it turns out that it contains the second part of our flag.
 
-![](/images/whale/whale_5.png)
+![Contents of the interesting file open in a text editor: "Part 2: fb8c2417ed67157"](/images/whale/whale_5.png)
 
-The last thing we need to do is to create a script to decrypt the files we found based on the logs that we already analyzed.
+The last thing we need to do is to create a script to decrypt the files we found based on the logs that we already analysed.
 
 ```python title='solve.py'
 import re
@@ -143,4 +140,10 @@ for path, key in paths:
 
 After running this script, we will get the last part of the flag to complete this challenge.
 
-![](/images/whale/whale_6.png)
+![Terminal output of solve.py printing the decrypted text "Part 3: 11cb9e36e6c1e}"](/images/whale/whale_6.png)
+
+***
+
+### Flag
+
+`CJ{dae071f96aadfb8c2417ed6715711cb9e36e6c1e}`

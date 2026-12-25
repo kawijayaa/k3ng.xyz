@@ -3,9 +3,9 @@ import type { CollectionEntry } from 'astro:content';
 export const cleanId = (id: string) => id.replace(/\.md$/, '');
 
 export const writeupPath = (entry: CollectionEntry<'writeups'>) =>
-  `/writeups/${cleanId(entry.id).replace(/\/index$/, '')}`;
+  `/writeups/${cleanId(entry.id).replace(/\/index$/, '')}/`;
 
-export const tagPath = (tag: string) => `/writeups/tags/${tag}`;
+export const tagPath = (tag: string) => `/writeups/tags/${tag}/`;
 
 export type CategoryIcon = 'Fingerprint' | 'Globe' | 'Binary' | 'Server';
 
@@ -41,7 +41,9 @@ export const formatLongDate = (date: Date) =>
   }).format(date);
 
 export const readingTime = (body = '') => {
+  // Code is skimmed, so only the prose counts.
   const words = body
+    .replace(/^```[\s\S]*?^```/gm, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
     .split(/\s+/)
     .filter(Boolean).length;
@@ -57,7 +59,7 @@ export const competitionFacts = (body = '') => {
   const note = body.match(/^> \[!NOTE\]\n((?:>.*\n?)*)/m)?.[1] ?? '';
   const value = (label: string) => {
     const found = note.match(new RegExp(`^>\\s*${label}:\\s*(.+)$`, 'm'))?.[1].trim();
-    return found && !/^\?+$/.test(found) ? found : undefined;
+    return found && !found.includes('??') ? found : undefined;
   };
   const rank = value('Rank');
   const [place, field] = rank?.split('/') ?? [];

@@ -3,6 +3,7 @@ import { categories } from '../lib/content';
 ---
 
 <ul class="category-key" aria-label="Filter by category">
+  <li><button type="button" aria-pressed="true"><span>All</span></button></li>
   {Object.values(categories).map(({ name, key, letter }) => (
     <li class={`key-${key}`}>
       <button type="button" aria-pressed="false" data-cat={key} data-name={name}>
@@ -11,6 +12,7 @@ import { categories } from '../lib/content';
     </li>
   ))}
 </ul>
+<p class="category-status visually-hidden" role="status"></p>
 
 <script>
   // Clicking a category keeps only its challenges (click again for all). The choice is kept in the
@@ -18,7 +20,7 @@ import { categories } from '../lib/content';
   const key = document.querySelector<HTMLElement>('.category-key');
   const buttons = [...document.querySelectorAll<HTMLButtonElement>('.category-key button')];
   const heading = document.querySelector<HTMLElement>('.archive-head h2');
-  const allText = heading?.textContent ?? '';
+  const allText = heading?.dataset.all ?? '';
   const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
   // Only an event's first visible stop names the event and links to it.
@@ -34,9 +36,9 @@ import { categories } from '../lib/content';
   };
 
   const apply = (cat: string | null) => {
-    const button = buttons.find((item) => item.dataset.cat === cat);
+    const button = cat ? buttons.find((item) => item.dataset.cat === cat) : undefined;
     if (!button) cat = null;
-    buttons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+    buttons.forEach((item) => item.setAttribute('aria-pressed', String((item.dataset.cat ?? null) === cat)));
     key?.classList.toggle('filtering', Boolean(cat));
 
     let challenges = 0;
@@ -63,6 +65,10 @@ import { categories } from '../lib/content';
         ? `${plural(challenges, `${button.dataset.name} challenge`)}, ${plural(events.size, 'event')}`
         : allText;
     }
+
+    // The heading is plain text to a screen reader, so say what the filter left.
+    const status = document.querySelector('.category-status');
+    if (status) status.textContent = button ? (heading?.textContent ?? '') : allText;
 
     const url = new URL(location.href);
     if (cat) url.searchParams.set('cat', cat);

@@ -18,11 +18,11 @@ const years = [...new Set(competitions.map(competitionYear))].sort((a, b) => b.l
 const total = competitions.reduce((count, competition) => count + challengesOf(competition).length, 0);
 ---
 
-<BaseLayout title="Writeups">
+<BaseLayout title="Writeups" description={`${total} CTF challenge writeups from ${competitions.length} events: forensics, web, pwn and boot2root.`}>
   <main id="main-content" class="wrap listing">
     <h1 class="page-title" style={titleEdge('Writeups.')}>Writeups.</h1>
     <div class="archive-head sign">
-      <h2>{total} challenges, {competitions.length} events</h2>
+      <h2 data-all={`${total} challenges, ${competitions.length} events`}>{total} challenges, {competitions.length} events</h2>
       <CategoryKey />
     </div>
     <div class="archive-columns" aria-hidden="true">
@@ -37,5 +37,6 @@ const total = competitions.reduce((count, competition) => count + challengesOf(c
         />
       </section>
     ))}
+    <p class="tags-link"><a href="/writeups/tags/">Browse by tag</a></p>
   </main>
 </BaseLayout>

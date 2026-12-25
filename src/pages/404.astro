@@ -4,13 +4,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const pages = [
   { title: 'Home', href: '/' },
-  { title: 'Blog', href: '/blog' },
-  { title: 'Writeups', href: '/writeups' },
-  { title: 'About', href: '/about' },
+  { title: 'Blog', href: '/blog/' },
+  { title: 'Writeups', href: '/writeups/' },
+  { title: 'About', href: '/about/' },
 ];
 ---
 
-<BaseLayout title="Page not found" description="This page does not exist.">
+<BaseLayout title="Page not found" description="This page does not exist." noindex>
   <main id="main-content" class="wrap listing">
     <h1 class="page-title" style={titleEdge('Not found.')}>Not found.</h1>
     <p class="article-lead">There’s nothing at this address. The page may have moved, or the link may be wrong.</p>

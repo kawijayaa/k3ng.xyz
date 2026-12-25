@@ -2,51 +2,46 @@
 title: Log4Shell
 icon: Fingerprint
 tags: [network-forensics, malware-analysis, cryptography]
+description: Investigating a Log4Shell attack in a network capture, from LDAP exfiltration of environment variables to an obfuscated Java backdoor.
 ---
 
 ### Challenge Description
 
 Our application is still using vulnerable Log4j and someone just hacked us! Please help to investigate and find out what they did.
 
-[https://drive.google.com/file/d/106IBmMEMLl4FncV2zlxqlewZOqUE5wFq/view?usp=sharing](https://drive.google.com/file/d/106IBmMEMLl4FncV2zlxqlewZOqUE5wFq/view?usp=sharing)
+[Challenge files (Google Drive)](https://drive.google.com/file/d/106IBmMEMLl4FncV2zlxqlewZOqUE5wFq/view?usp=sharing)
 
 Note: There are two flags in this challenge
 
 Author: farisv
 
-### Flag(s)
-
-Flag 1: `CJ{c4n_y0u_c0ntinu3_unt1l_Flag_2?}`
-
-Flag 2: `CJ{w0w_u_are_4_certified_intrusion_analyst_exp3rt!1!}`&#x20;
-
 ***
 
 ### Analysis (Flag 1)
 
-We are given a network capture that based on the description, is from a server that is suffering from a Log4Shell attack. When opened on Wireshark, we can see a packet that is sending a Log4Shell payload using HTTP.
+We are given a network capture that, based on the description, is from a server that is suffering from a Log4Shell attack. When opened on Wireshark, we can see a packet that is sending a Log4Shell payload using HTTP.
 
-![](/images/log4shell/log4shell_1.png)
+![Wireshark packet list with an HTTP GET from 198.211.115.148 to 157.230.252.80 carrying a URL-encoded jndi:ldap payload in the v parameter](/images/log4shell/log4shell_1.png)
 
-Viewing the details, we can see the attacker used the same payloads on different headers. The payload itself will access the LDAP server on `157.230.252.80.md3wwucpwhoieybu17ym4ie0zr5itfp3e.oastify.com/3rq5mp6`.&#x20;
+Viewing the details, we can see the attacker used the same payloads on different headers. The payload itself will access the LDAP server on `157.230.252.80.md3wwucpwhoieybu17ym4ie0zr5itfp3e.oastify.com/3rq5mp6`.
 
-![](/images/log4shell/log4shell_2.png)
+![HTTP request details in Wireshark with the same jndi:ldap payload in User-Agent, Referer, X-Api-Version, Cookie and other headers](/images/log4shell/log4shell_2.png)
 
-When we use the `ldap` filter on Wireshark, it will return nothing. But if we filter by the port used by LDAP, we will get some results which means the TCP packets are there but not recognized as an LDAP packet by Wireshark. We can configure Wireshark to always dissect packets on the `1389` port as an LDAP server by going to `Analyze > Decode As` and configuring the setting as shown below.
+When we use the `ldap` filter on Wireshark, it will return nothing. But if we filter by the port used by LDAP, we will get some results, which means the TCP packets are there but not recognised as an LDAP packet by Wireshark. We can configure Wireshark to always dissect packets on the `1389` port as an LDAP server by going to `Analyze > Decode As` and configuring the setting as shown below.
 
-![](/images/log4shell/log4shell_3.png)
+![Wireshark Decode As window with a rule that treats TCP port 1389 as LDAP](/images/log4shell/log4shell_3.png)
 
 After configuring Wireshark as shown above, all LDAP packets will be parsed correctly.
 
-![](/images/log4shell/log4shell_4.png)
+![Wireshark filtered by ldap, with searchRequest packets for the objects "C", "J" and "{" in turn](/images/log4shell/log4shell_4.png)
 
-We can see from the screenshot above that the first three characters of the flag (`CJ{`) is transmitted as the object name of the LDAP request. This is confirmed by looking at the HTTP requests, where some of them is trying to leak the `FLAGPARTX` environment variable where `X` is a number.&#x20;
+We can see from the screenshot above that the first three characters of the flag (`CJ{`) are transmitted as the object name of the LDAP request. This is confirmed by looking at the HTTP requests, where some of them are trying to leak the `FLAGPARTX` environment variable where `X` is a number.
 
-![](/images/log4shell/log4shell_5.png)
+![HTTP request details with an X-Api-Version header that sends env:FLAGPART4 in a jndi:ldap lookup to 198.211.115.148 on port 1389](/images/log4shell/log4shell_5.png)
 
 ### Solution (Flag 1)
 
-To exfiltrate the first flag, we can create a script to get every object name on the network capture and join them together.
+To exfiltrate the first flag, we can create a script to get every object name in the network capture and join them together.
 
 ```python title='solve.py'
 import pyshark
@@ -60,7 +55,7 @@ for packet in f:
 
 After running the script, we get the first flag. But this flag is not accepted by the platform.
 
-![](/images/log4shell/log4shell_6.png)
+![Terminal output of getflag1.py: CJ{c4n_y0u_c0ntinu3_unt1l_Flag_2}aa](/images/log4shell/log4shell_6.png)
 
 The reason why is that when the HTTP request is exfiltrating the `FLAGPART33` environment variable, there is no LDAP request happening. This could mean that the value of the `FLAGPART33` environment variable is a reserved character for URLs. And since the 33rd character is between `2` and `}`, we can guess that the 33rd character of the flag is `?`. So the final flag is `CJ{c4n_y0u_c0ntinu3_unt1l_Flag_2?}`.
 
@@ -68,7 +63,7 @@ The reason why is that when the HTTP request is exfiltrating the `FLAGPART33` en
 
 To get the second flag, we need to investigate further. When filtering the HTTP packets, we can see that there is a request for a `Dropper.class` file.
 
-![](/images/log4shell/log4shell_7.png)
+![Wireshark HTTP packets with GET /Dropper.class sent to 198.211.115.148 and 200 OK responses of type application/java-vm](/images/log4shell/log4shell_7.png)
 
 After getting the response file and decompiling the Java class, we get the code below.
 
@@ -149,9 +144,9 @@ public class Dropper {
 
 ```
 
-The code above will decrypt the value of `var0` variable using AES ECB using the first 16 characters of the flag and saving the result to `/tmp/Comms.class`. Since we already got the first flag, we can decrypt it.&#x20;
+The code above will decrypt the value of the `var0` variable using AES ECB using the first 16 characters of the flag and save the result to `/tmp/Comms.class`. Since we already got the first flag, we can decrypt it.
 
-After decompiling the `Comms.class` file we got this code below.
+After decompiling the `Comms.class` file we got the code below.
 
 ```java
 import java.io.BufferedReader;
@@ -564,7 +559,7 @@ private static void IIl() {
 }
 ```
 
-This code is just basically initializing a new integer array variable with length of 32 and inserting values to them. We can just run the code and see the value of `l` to see the value of every element. The value is given below for reference.
+This code is just basically initialising a new integer array variable with a length of 32 and inserting values into it. We can just run the code and see the value of `l` to see the value of every element. The value is given below for reference.
 
 `[0, 2, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 1337, 27, 28, 29, 30]`
 
@@ -627,7 +622,7 @@ private static String I(String IIIlIlIllllllll, String lllIIlIllllllll) {
 }
 ```
 
-From the code above, we can conclude that this function is to encrypt the Base64-decoded value of first argument with Blowfish using the MD5 hash of the Base64-decoded value of the second argument as the key.
+From the code above, we can conclude that this function is to encrypt the Base64-decoded value of the first argument with Blowfish using the MD5 hash of the Base64-decoded value of the second argument as the key.
 
 The `Il` function has the same structure but using DES instead of Blowfish.
 
@@ -652,7 +647,7 @@ private static String Il(String llIllIIllllllll, String IIlllIIllllllll) {
 
 The `l` function is quite different from the other two, but it is just doing a basic XOR encryption of the Base64-decoded value of the first argument with the second argument.
 
-Since the result of the operations are stored inside the `I`variable, we can do a regex replace on the `Comms.java` code using a script to ease readability.
+Since the results of the operations are stored inside the `I` variable, we can do a regex replace on the `Comms.java` code using a script to ease readability.
 
 ```python
 import re
@@ -723,7 +718,7 @@ for index, secret, key in xors:
 print(re.sub(r'I\[l\[(\d+?)\]\]', lambda m: I[l[int(m.group(1))]], comms))
 ```
 
-&#x20;The replaced code for the `decrypt` function is given below.
+The replaced code for the `decrypt` function is given below.
 
 ```java
 private static String decrypt(String llIIlIlllllllll) throws Exception {
@@ -886,15 +881,15 @@ static {
 }
 ```
 
-From the code, we can see the program will open a socket and when it receives something it will decode it from Base64, decrypt it using AES CBC and run it as a shell command. The result of the shell command will be encrypted, encoded using Base64 and sent through the socket.
+From the code, we can see the program will open a socket and when it receives something it will decode it from Base64, decrypt it using AES ECB and run it as a shell command. The result of the shell command will be encrypted, encoded using Base64 and sent through the socket.
 
-The value port parameter of the socket is the 27th element of `l`, which is `1337`. From this information, we can filter out packets using this port on Wireshark to see if any communications are happening on the socket.
+The value of the port parameter of the socket is the 27th element of `l`, which is `1337`. From this information, we can filter out packets using this port on Wireshark to see if any communications are happening on the socket.
 
-![](/images/log4shell/log4shell_8.png)
+![Wireshark TCP stream 162 with repeated CHECK messages from the client, short Base64 commands from the server and long Base64 replies](/images/log4shell/log4shell_8.png)
 
 ### Solution (Flag 2)
 
-We can see that some sort of communication on this port. Since we already know how to decrypt this information, we can just create a script to decrypt every packet that is using the port `1337`.
+We can see that there is some sort of communication on this port. Since we already know how to decrypt this information, we can just create a script to decrypt every packet that is using the port `1337`.
 
 ```python title='solve.py'
 from base64 import b64decode
@@ -921,4 +916,12 @@ for comm in comms:
 
 After running the script, we can see the flag printed out.
 
-![](/images/log4shell/log4shell_9.png)
+![Terminal output of getflag2.py with the decrypted printf command and its output, both containing the second flag](/images/log4shell/log4shell_9.png)
+
+***
+
+### Flag(s)
+
+Flag 1: `CJ{c4n_y0u_c0ntinu3_unt1l_Flag_2?}`
+
+Flag 2: `CJ{w0w_u_are_4_certified_intrusion_analyst_exp3rt!1!}`

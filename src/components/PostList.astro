@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { Image } from 'astro:assets';
 import { cleanId, formatShortDate } from '../lib/content';
+import { contentImage } from '../lib/images';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
@@ -9,6 +11,7 @@ interface Props {
 }
 
 const { posts, total } = Astro.props;
+const thumbnails = await Promise.all(posts.map((post) => contentImage(post.data.thumbnail)));
 // Posts are stops on one line, newest first; the ends are solid terminals.
 const stopClass = (index: number) => [index === 0 ? 'first' : 'cont', index === total - 1 && 'last'];
 ---
@@ -17,7 +20,7 @@ const stopClass = (index: number) => [index === 0 ? 'first' : 'cont', index === 
   <ol class="post-list">
     {posts.map((post, index) => (
       <li>
-        <a class:list={['post-row', ...stopClass(index)]} href={`/blog/${cleanId(post.id)}`} data-preview={index}>
+        <a class:list={['post-row', ...stopClass(index)]} href={`/blog/${cleanId(post.id)}/`} data-preview={index}>
           <time datetime={post.data.date.toISOString()}>{formatShortDate(post.data.date)}</time>
           <span class="stop" aria-hidden="true"></span>
           <span class="post-title">{post.data.title}</span>
@@ -25,10 +28,11 @@ const stopClass = (index: number) => [index === 0 ? 'first' : 'cont', index === 
       </li>
     ))}
   </ol>
-  {/* The thumbnail of the newest post, swapped for whichever post is hovered or focused. */}
+  {/* The thumbnail of the newest post, swapped for whichever post is hovered or focused. Lazy, so phones, where
+      it isn't shown, never fetch it. */}
   <figure class="post-preview" aria-hidden="true">
-    {posts.map((post, index) => (
-      <img class:list={{ shown: index === 0 }} src={post.data.thumbnail} alt="" width="320" height="180" loading={index === 0 ? 'eager' : 'lazy'} />
+    {thumbnails.map((thumbnail, index) => (
+      <Image class:list={{ shown: index === 0 }} src={thumbnail} widths={[300, 600]} sizes="300px" width={600} alt="" loading="lazy" />
     ))}
   </figure>
 </div>

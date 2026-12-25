@@ -52,13 +52,11 @@ const stopClass = (index: number) => {
         )}
         <span class="stop" aria-hidden="true"></span>
         <a class="writeup-title" href={writeupPath(entry)}>{entry.data.title}</a>
-        {!showEvent && (
-          <span class="writeup-tags">
-            {entry.data.tags?.map((tag, position) => (
-              <>{position > 0 && ', '}<a href={tagPath(tag)}>{tag}</a></>
-            ))}
-          </span>
-        )}
+        <span class="writeup-tags">
+          {entry.data.tags?.map((tag, position) => (
+            <>{position > 0 && ', '}<a href={tagPath(tag)}>{tag}</a></>
+          ))}
+        </span>
         <span class="writeup-category"><i class:list={['swatch', `cat-${category.key}`]} aria-hidden="true">{category.letter}</i><span class="cat-name">{category.name}</span></span>
       </div>
     );

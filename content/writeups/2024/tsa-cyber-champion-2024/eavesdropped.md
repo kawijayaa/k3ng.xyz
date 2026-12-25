@@ -1,5 +1,6 @@
 ---
 title: eavesdropped
+description: Recovering a trevorc2 client from a proxy log, decrypting its command traffic and brute-forcing the password of an exfiltrated zip file.
 icon: Fingerprint
 tags: [network-forensics, command-and-control, git, reverse-engineering, cryptography]
 ---
@@ -10,43 +11,39 @@ Recently, I discovered that a malicious actor has been using my proxy to obtain 
 
 Author: nagi
 
-### Flag
-
-`TSA{c0mmand_4nd_control_0ver_mitmprox1es_c1ee2e623a}`
-
 ***
 
 ### Analysis
 
-We are given a file containing some sort of log of a network traffic. From the contents, we can see some sort of `git clone` operation happening and also some HTTP requests at the end of the log.
+We are given a file containing some sort of log of network traffic. From the contents, we can see some sort of `git clone` operation happening and also some HTTP requests at the end of the log.
 
-![](/images/eavesdropped/eavesdropped_1.png)
+![Proxy log open in a text editor, showing Git progress messages that enumerate and count 1083 objects](/images/eavesdropped/eavesdropped_1.png)
 
-![](/images/eavesdropped/eavesdropped_2.png)
+![End of the flows log in Vim, showing a GET request to c2.server for /search with a long encoded string in the q parameter](/images/eavesdropped/eavesdropped_2.png)
 
-Since Git uses Zlib as their compression algorithm, we can use `binwalk` to extract all Git objects.
+Since Git uses Zlib as its compression algorithm, we can use `binwalk` to extract all Git objects.
 
-![](/images/eavesdropped/eavesdropped_3.png)
+![Binwalk output for the flows file, listing a PEM certificate followed by many blocks of Zlib compressed data](/images/eavesdropped/eavesdropped_3.png)
 
-After decompressing the extracted Zlib files, there is one file that contains byte-compiled Python executable. After decompiling the file, we can see a client.py file from a tool called trevorc2.
+After decompressing the extracted Zlib files, there is one file that contains a byte-compiled Python executable. After decompiling the file, we can see a client.py file from a tool called trevorc2.
 
-![](/images/eavesdropped/eavesdropped_4.png)
+![Decompiled client.py with the site URL http://c2.server, the /search path, and the CIPHER and author values](/images/eavesdropped/eavesdropped_4.png)
 
 The trevorc2 tool is used to mask command execution using a cloned website. From the decompiled code, the payload itself will be stored on the nonce with the format `nonce="(.+?)"` and will be decrypted using AES with the result of XORing the reversed `CIPHER` variable with the `__author__` variable as the key. The resulting payload will contain the hostname and the command itself with the format `hostname::::command`. After executing the command, the output will be encrypted again using the same algorithm and key and will be hidden on the query parameter.
 
-![](/images/eavesdropped/eavesdropped_5.png)
+![Python line creating the AESCipher object, with the reversed CIPHER XORed with the author string as the key](/images/eavesdropped/eavesdropped_5.png)
 
-![](/images/eavesdropped/eavesdropped_6.png)
+![Client loop that decrypts a nonce from the page, runs the command in a shell and sends the encrypted output to /search](/images/eavesdropped/eavesdropped_6.png)
 
-We parsed the nonces and decrypt using the previously analyzed decryption flow to get the commands used.
+We parsed the nonces and decrypted them using the previously analysed decryption flow to get the commands used.
 
-![](/images/eavesdropped/eavesdropped_7.png)
+![Decrypted commands for host phionify, including id, whoami, a 7z command that archives flag.png with a password, and base64 flag.zip](/images/eavesdropped/eavesdropped_7.png)
 
-From the output, we can see a `flag.png` is being archived using a password with some kind of format. The first part of the password is the hostname, the second part is a random password from the first 64 passwords from the rockyou.txt wordlist. The last part is a number between 1 and 65537. Then, the Base64 representation of the `flag.zip` is outputted.
+From the output, we can see `flag.png` is being archived using a password with some kind of format. The first part of the password is the hostname, the second part is a random password from the first 64 passwords from the rockyou.txt wordlist. The last part is a number between 1 and 65537. Then, the Base64 representation of the `flag.zip` is outputted.
 
 ### Solution
 
-Before getting the zip file, we need to create a custom wordlist from the analyzed format. The hostname is retrieved from the first part of the parsed nonces.
+Before getting the zip file, we need to create a custom wordlist from the analysed format. The hostname is retrieved from the first part of the parsed nonces.
 
 ```python
 from itertools import product
@@ -130,8 +127,14 @@ with open("flows", "rb") as f:
 
 Then we can brute-force the zip file using `john`.
 
-![](/images/eavesdropped/eavesdropped_8.png)
+![John the Ripper cracking the hash of flag.zip with the custom wordlist and finding the password phionify_hello_12441](/images/eavesdropped/eavesdropped_8.png)
 
 After opening the zip file, the flag will be stored as a QR code.
 
-![](/images/eavesdropped/eavesdropped_9.png)
+![QR code scanner popup showing the start of the decoded flag, with the QR code behind it](/images/eavesdropped/eavesdropped_9.png)
+
+***
+
+### Flag
+
+`TSA{c0mmand_4nd_control_0ver_mitmprox1es_c1ee2e623a}`

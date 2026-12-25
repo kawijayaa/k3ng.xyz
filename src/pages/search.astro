@@ -7,10 +7,10 @@ import { tagCounts, tagPath } from '../lib/content';
 const tags = tagCounts(await getCollection('writeups')).slice(0, 10);
 ---
 
-<BaseLayout title="Search" description="Search the blog posts and writeups.">
+<BaseLayout title="Search" description="Search the blog posts and writeups." noindex>
   <main id="main-content" class="wrap listing">
     <h1 class="page-title" style={titleEdge('Search.')}>Search.</h1>
-    <form class="search-form" role="search" action="/search">
+    <form class="search-form" role="search" action="/search/">
       <label class="visually-hidden" for="search-input">Search posts and writeups</label>
       <input id="search-input" class="search-input" type="search" name="q" placeholder="Volatility, sqli, splunk…" autocomplete="off" spellcheck="false" />
     </form>
@@ -40,7 +40,7 @@ const tags = tagCounts(await getCollection('writeups')).slice(0, 10);
     const item = document.createElement('li');
     const link = document.createElement('a');
     link.className = 'search-result';
-    link.href = url;
+    link.href = meta.url ?? url;
     const section = document.createElement('span');
     section.className = 'search-section';
     section.textContent = meta.section ?? '';
@@ -52,6 +52,33 @@ const tags = tagCounts(await getCollection('writeups')).slice(0, 10);
     link.append(section, title, text);
     item.append(link);
     return item;
+  };
+
+  // When a word isn't on the site, Pagefind falls back to anything that starts a bit like it ("striem"
+  // finds "string"). Score how well a page really has each word: 3 the word itself or a plain ending
+  // of it, 2 a longer word that starts with it, 1 a likely typo, 0 not there.
+  const wordsIn = (text) => new Set(
+    text.split(/[^\p{L}\p{N}]+/u).flatMap((word) => [word, ...word.split(/(?<=[\p{Ll}\p{N}])(?=\p{Lu})/u)])
+      .filter(Boolean).map((word) => word.toLowerCase()),
+  );
+  const ending = /^(s|es|d|ed|r|er|ers|ing)$/;
+  const closeness = (term, word) => {
+    if (word === term) return 3;
+    if (word.startsWith(term)) return ending.test(word.slice(term.length)) ? 3 : 2;
+    if (term.startsWith(word) && ending.test(term.slice(word.length))) return 3;
+    let shared = 0;
+    while (shared < word.length && word[shared] === term[shared]) shared++;
+    return shared >= 4 && shared >= term.length * 0.7 && Math.abs(word.length - term.length) <= 3 ? 1 : 0;
+  };
+  // Keep only the pages that match best, by their worst word.
+  const relevant = (query, pages) => {
+    const terms = [...new Set(query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean))];
+    const scored = pages.map((page) => {
+      const words = [...wordsIn(`${page.url} ${Object.values(page.meta).join(' ')} ${page.content}`)];
+      return { page, score: Math.min(...terms.map((term) => Math.max(0, ...words.map((word) => closeness(term, word))))) };
+    });
+    const best = Math.max(0, ...scored.map(({ score }) => score));
+    return best === 0 ? [] : scored.filter(({ score }) => score === best).map(({ page }) => page);
   };
 
   const search = async (query) => {
@@ -72,10 +99,11 @@ const tags = tagCounts(await getCollection('writeups')).slice(0, 10);
     }
     const found = await engine.debouncedSearch(query);
     if (!found) return; // A newer search replaced this one.
-    const results = await Promise.all(found.results.slice(0, 20).map((result) => result.data()));
-    const count = found.results.length;
+    const pages = relevant(query, await Promise.all(found.results.map((result) => result.data())));
+    if (query !== input.value) return; // Typed on while the pages were loading.
+    const count = pages.length;
     status.textContent = count === 0 ? 'Nothing found.' : `${count} ${count === 1 ? 'result' : 'results'}`;
-    list.replaceChildren(...results.map(row));
+    list.replaceChildren(...pages.slice(0, 20).map(row));
   };
 
   input.closest('form')?.addEventListener('submit', (event) => event.preventDefault());
