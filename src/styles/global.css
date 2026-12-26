@@ -452,7 +452,7 @@ a.writeup-event:hover { text-decoration: underline; text-decoration-thickness: 2
 .toc a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 
 /* The same list for small screens, folded up. */
-.toc-fold { display: none; border-block: 1px solid var(--line); }
+.toc-fold { display: none; grid-column: 1 / -1; border-block: 1px solid var(--line); }
 .toc-fold summary { padding: 12px 0; font-weight: 700; cursor: pointer; }
 .toc-fold ol { margin: 0 0 12px; padding: 0; list-style: none; }
 .toc-fold a { display: block; padding: 6px 0; line-height: 1.35; text-decoration: none; overflow-wrap: anywhere; }
@@ -656,10 +656,12 @@ html:has(.viewer[open]) { overflow: hidden; }
 .category-key button[aria-pressed='true'] span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .category-key.filtering button[aria-pressed='false'] { color: var(--muted); }
 .category-key.filtering button[aria-pressed='false'] .swatch { opacity: .4; }
-.listing:has(.key-forensics:hover) .writeup-row:not(:has(.cat-forensics)),
-.listing:has(.key-web:hover) .writeup-row:not(:has(.cat-web)),
-.listing:has(.key-pwn:hover) .writeup-row:not(:has(.cat-pwn)),
-.listing:has(.key-boot2root:hover) .writeup-row:not(:has(.cat-boot2root)) { opacity: .25; }
+@media (hover: hover) {
+  .listing:has(.key-forensics:hover) .writeup-row:not(:has(.cat-forensics)),
+  .listing:has(.key-web:hover) .writeup-row:not(:has(.cat-web)),
+  .listing:has(.key-pwn:hover) .writeup-row:not(:has(.cat-pwn)),
+  .listing:has(.key-boot2root:hover) .writeup-row:not(:has(.cat-boot2root)) { opacity: .25; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

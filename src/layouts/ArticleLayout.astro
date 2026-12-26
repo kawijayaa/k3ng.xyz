@@ -62,13 +62,14 @@ const hasToc = tableOfContents && toc.length > 1;
       {category && <span class="head-bullet" aria-hidden="true">{category.letter}</span>}
       <h1 class:list={{ 'long-title': title.length > 48 }} style={titleEdge(title)}>{title}</h1>
       {showDescription && description && <p class="article-lead">{description}</p>}
+      {/* The spaces keep the search index from joining the last word of one item to the next. */}
       <div class="article-meta">
-        {section && (sectionHref ? <a class="meta-section" href={sectionHref} data-pagefind-meta="section">{section}</a> : <span class="meta-section" data-pagefind-meta="section">{section}</span>)}
+        {section && (sectionHref ? <a class="meta-section" href={sectionHref} data-pagefind-meta="section">{section}</a> : <span class="meta-section" data-pagefind-meta="section">{section}</span>)}{' '}
         {date && (
           <time datetime={date.toISOString()}>{formatLongDate(date)}{endDate && ` – ${formatLongDate(endDate)}`}</time>
-        )}
-        {minutes && <span>{minutes} min read</span>}
-        {category && <span>{category.name}</span>}
+        )}{' '}
+        {minutes && <span>{minutes} min read</span>}{' '}
+        {category && <span>{category.name}</span>}{' '}
         {tags.length > 0 && (
           <span class="meta-tags">
             {tags.map((tag, position) => <>{position > 0 && ', '}<a href={tagPath(tag)}>{tag}</a></>)}

@@ -31,10 +31,9 @@ const tags = tagCounts(await getCollection('writeups')).slice(0, 10);
   const list = document.querySelector('.search-results');
   const tags = document.querySelector('.search-tags');
   let pagefind;
+  let failures = 0; // In the address because the browser remembers a failed import and won't ask again.
   const load = () =>
-    (pagefind ??= import('/pagefind/pagefind.js')
-      .then(async (module) => (await module.init(), module))
-      .catch(() => null));
+    (pagefind ??= import(`/pagefind/pagefind.js?${failures}`).then(async (module) => (await module.init(), module)));
 
   const row = ({ url, excerpt, meta }) => {
     const item = document.createElement('li');
@@ -62,8 +61,9 @@ const tags = tagCounts(await getCollection('writeups')).slice(0, 10);
       .filter(Boolean).map((word) => word.toLowerCase()),
   );
   const ending = /^(s|es|d|ed|r|er|ers|ing)$/;
+  const singular = (word) => word.replace(/ies$/, 'y');
   const closeness = (term, word) => {
-    if (word === term) return 3;
+    if (singular(word) === singular(term)) return 3;
     if (word.startsWith(term)) return ending.test(word.slice(term.length)) ? 3 : 2;
     if (term.startsWith(word) && ending.test(term.slice(word.length))) return 3;
     let shared = 0;
@@ -92,14 +92,23 @@ const tags = tagCounts(await getCollection('writeups')).slice(0, 10);
       status.textContent = '';
       return;
     }
-    const engine = await load();
-    if (!engine) {
-      status.textContent = 'Search works on the built site (npm run build, then npm run preview).';
+    let pages;
+    try {
+      const engine = await load();
+      const found = await engine.debouncedSearch(query);
+      if (!found) return; // A newer search replaced this one.
+      pages = relevant(query, await Promise.all(found.results.map((result) => result.data())));
+    } catch {
+      // Drop whatever did load, so the next search starts again.
+      const broken = pagefind;
+      pagefind = undefined;
+      failures++;
+      broken?.then((module) => module.destroy()).catch(() => {});
+      if (query !== input.value) return;
+      list.replaceChildren();
+      status.textContent = 'Search could not load. Check your connection and try again.';
       return;
     }
-    const found = await engine.debouncedSearch(query);
-    if (!found) return; // A newer search replaced this one.
-    const pages = relevant(query, await Promise.all(found.results.map((result) => result.data())));
     if (query !== input.value) return; // Typed on while the pages were loading.
     const count = pages.length;
     status.textContent = count === 0 ? 'Nothing found.' : `${count} ${count === 1 ? 'result' : 'results'}`;
