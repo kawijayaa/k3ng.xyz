@@ -13,14 +13,13 @@ interface Props {
 const { posts, total } = Astro.props;
 const thumbnails = await Promise.all(posts.map((post) => contentImage(post.data.thumbnail)));
 // Posts are stops on one line, newest first; the ends are solid terminals.
-const stopClass = (index: number) => [index === 0 ? 'first' : 'cont', index === total - 1 && 'last'];
 ---
 
 <div class="post-list-wrap">
   <ol class="post-list">
     {posts.map((post, index) => (
       <li>
-        <a class:list={['post-row', ...stopClass(index)]} href={`/blog/${cleanId(post.id)}/`} data-preview={index}>
+        <a class:list={['post-row', { first: index === 0, last: index === total - 1 }]} href={`/blog/${cleanId(post.id)}/`} data-preview={index}>
           <time datetime={post.data.date.toISOString()}>{formatShortDate(post.data.date)}</time>
           <span class="stop" aria-hidden="true"></span>
           <span class="post-title">{post.data.title}</span>

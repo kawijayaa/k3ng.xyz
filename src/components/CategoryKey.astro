@@ -36,7 +36,7 @@ import { categories } from '../lib/content';
   };
 
   const apply = (cat: string | null) => {
-    const button = cat ? buttons.find((item) => item.dataset.cat === cat) : undefined;
+    const button = buttons.find((item) => item.dataset.cat === cat);
     if (!button) cat = null;
     buttons.forEach((item) => item.setAttribute('aria-pressed', String((item.dataset.cat ?? null) === cat)));
     key?.classList.toggle('filtering', Boolean(cat));
@@ -68,7 +68,7 @@ import { categories } from '../lib/content';
 
     // The heading is plain text to a screen reader, so say what the filter left.
     const status = document.querySelector('.category-status');
-    if (status) status.textContent = button ? (heading?.textContent ?? '') : allText;
+    if (status) status.textContent = heading?.textContent ?? '';
 
     const url = new URL(location.href);
     if (cat) url.searchParams.set('cat', cat);

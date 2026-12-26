@@ -6,11 +6,10 @@ const MONTH_DATE = /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}$/;
 const YEAR = /\b(20\d{2})\b/;
 
 function text(node) {
-  if (node.type === 'text' || node.type === 'inlineCode') return node.value;
-  return node.children?.map(text).join('') ?? '';
+  return node.value ?? node.children?.map(text).join('') ?? '';
 }
 
-function element(tag, className, children = [], extra = {}) {
+function element(tag, className, children, extra = {}) {
   return {
     type: 'blockquote',
     data: { hName: tag, hProperties: { className, ...extra } },
@@ -22,7 +21,7 @@ function inline(tag, className, value) {
   return {
     type: 'emphasis',
     data: { hName: tag, hProperties: { className } },
-    children: value === undefined ? [] : [{ type: 'text', value }],
+    children: [{ type: 'text', value }],
   };
 }
 
@@ -95,7 +94,7 @@ export default function remarkAchievements() {
         ? groups.map(({ heading, body }) => experienceEntry(heading, body))
         : groups.map(({ heading, body }) => achievementEntry(heading, body));
 
-      output.push(element('section', `profile-section profile-${section}`, [
+      output.push(element('section', 'profile-section', [
         element('div', 'profile-head sign', [node]),
         ...loose,
         element('div', 'profile-entries', entries),

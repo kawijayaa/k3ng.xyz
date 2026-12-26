@@ -2,13 +2,7 @@
 // The top of the home page: a train pulling in, with my name on its destination sign.
 // One stretch of the car (a panel, then a pair of doors) is drawn and repeated the length of it.
 // The cab at the front leads the way in, and ends up past the right of the window.
-import { titleEdge } from '../lib/content';
-
-interface Props {
-  links: { href: string; label: string }[];
-}
-
-const { links } = Astro.props;
+import { socials, titleEdge } from '../lib/content';
 
 const body = '#6d45b3';
 const glass = '#0d0a14';
@@ -84,7 +78,7 @@ const drawings = [
 
 <section class="hero" aria-labelledby="intro-title">
   {/* Sideways blurs for the cab and the lettering, from fast to slow. */}
-  <svg class="car-blurs" width="0" height="0" aria-hidden="true" focusable="false">
+  <svg class="car-blurs" width="0" height="0" aria-hidden="true">
     {[14, 8, 4, 2, 1].map((blur, index) => (
       <filter id={`blur-${index + 1}`} x="-20%" y="0" width="140%" height="100%" color-interpolation-filters="sRGB">
         <feGaussianBlur stdDeviation={`${blur} 0`} />
@@ -97,7 +91,7 @@ const drawings = [
     </div>
     <div class="car-cab" aria-hidden="true">
       {[wide, small].map((size) => (
-        <svg class:list={['car-nose', size === small && 'small']} width={size.nose} height={size.height} focusable="false" set:html={cab(size)} />
+        <svg class:list={['car-nose', size === small && 'small']} width={size.nose} height={size.height} set:html={cab(size)} />
       ))}
     </div>
     <div class="car-sign">
@@ -105,7 +99,7 @@ const drawings = [
       <p class="hero-intro">Forensics enjoyer.</p>
     </div>
     <p class="hero-links">
-      {links.map(({ href, label }) => <a href={href}>{label}</a>)}
+      {socials.map(({ href, label }) => <a href={href}>{label}</a>)}
     </p>
   </div>
 </section>

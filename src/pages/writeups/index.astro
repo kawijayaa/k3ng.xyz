@@ -1,10 +1,9 @@
 ---
-import { titleEdge } from '../../lib/content';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WriteupRows from '../../components/WriteupRows.astro';
 import CategoryKey from '../../components/CategoryKey.astro';
-import { challengesOf as challengesOfAll, cleanId } from '../../lib/content';
+import { challengesOf as challengesOfAll, cleanId, titleEdge } from '../../lib/content';
 
 const all = await getCollection('writeups');
 

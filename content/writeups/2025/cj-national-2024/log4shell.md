@@ -141,7 +141,6 @@ public class Dropper {
 
     }
 }
-
 ```
 
 The code above will decrypt the value of the `var0` variable using AES ECB using the first 16 characters of the flag and save the result to `/tmp/Comms.class`. Since we already got the first flag, we can decrypt it.
@@ -516,7 +515,6 @@ public class Comms {
         return var0 != null;
     }
 }
-
 ```
 
 Since this code is heavily obfuscated, we can start from a function that is independent (does not rely on other functions), which is the `IIl` function.

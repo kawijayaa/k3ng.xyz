@@ -1,5 +1,4 @@
 ---
-import { titleEdge } from '../lib/content';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -7,19 +6,15 @@ import PostList from '../components/PostList.astro';
 import RouteMap from '../components/RouteMap.astro';
 import Train from '../components/Train.astro';
 import Arrow from '../components/Arrow.astro';
-import { sortedPosts } from '../lib/content';
+import { sortedPosts, titleEdge } from '../lib/content';
 import striem from '../assets/striem.png';
 
 const posts = sortedPosts(await getCollection('blog'));
-const socials = [
-  { href: 'https://github.com/kawijayaa', label: 'GitHub' },
-  { href: 'https://linkedin.com/in/muhammadoka', label: 'LinkedIn' },
-];
 ---
 
 <BaseLayout>
   <main id="main-content">
-    <Train links={socials} />
+    <Train />
     <div class="wrap"><RouteMap /></div>
     {/* Striem has no page of its own, so search finds this section. */}
     <section class="wrap section striem" aria-labelledby="striem-title" data-pagefind-body data-pagefind-meta="section:Project">

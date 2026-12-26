@@ -7,14 +7,10 @@ import EventLine from '../../components/EventLine.astro';
 import { categories, challengesOf, cleanId, competitionFacts, readingTime, writeupPath } from '../../lib/content';
 
 export async function getStaticPaths() {
-  return (await getCollection('writeups'))
-    .map((entry) => {
-      const id = cleanId(entry.id);
-      return {
-        params: { slug: id.replace(/\/index$/, '') },
-        props: { entry },
-      };
-    });
+  return (await getCollection('writeups')).map((entry) => ({
+    params: { slug: cleanId(entry.id).replace(/\/index$/, '') },
+    props: { entry },
+  }));
 }
 
 const { entry } = Astro.props;

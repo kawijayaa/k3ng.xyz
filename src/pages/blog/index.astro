@@ -1,9 +1,8 @@
 ---
-import { titleEdge } from '../../lib/content';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
-import { sortedPosts } from '../../lib/content';
+import { sortedPosts, titleEdge } from '../../lib/content';
 
 const posts = sortedPosts(await getCollection('blog'));
 ---

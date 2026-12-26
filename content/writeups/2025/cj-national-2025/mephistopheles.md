@@ -480,7 +480,6 @@ Answer: `.onInit`
 >      m = "whoami"
 >      system(m)
 > ```
->             
 > 
 > 💡 Format: m = "whoami"_system(m)
 
@@ -507,7 +506,6 @@ Answer: `IntOp $9 $7 + 1337_System::Call ::$9`
 > The attacker somehow managed to delete our internal documents securely. However, we believe that there's a chance to recover it since it only has one page with big font related to the victim's company vault code. Can you provide us the full strings content of it?
 > 
 > Here's the screenshotted overview of how we save it: [screenshot (Google Drive)](https://drive.google.com/file/d/1cG5znJHGIB3exL09uNKfGzNptQX3Svxt/view?usp=sharing)
-> 
 > 
 > 💡 Format: Ini Hanya Untuk Internal 99887766
 

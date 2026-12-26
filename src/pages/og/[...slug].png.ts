@@ -1,4 +1,3 @@
-// Link preview images, written out as static PNGs at build time.
 import type { APIRoute } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { categories, cleanId, formatLongDate, writeupPath } from '../../lib/content';

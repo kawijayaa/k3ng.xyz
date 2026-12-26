@@ -1,8 +1,7 @@
 ---
-import { titleEdge } from '../../../lib/content';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { tagCounts, tagPath } from '../../../lib/content';
+import { tagCounts, tagPath, titleEdge } from '../../../lib/content';
 
 const tags = tagCounts(await getCollection('writeups'));
 ---

@@ -1,5 +1,10 @@
 import type { CollectionEntry } from 'astro:content';
 
+export const socials = [
+  { href: 'https://github.com/kawijayaa', label: 'GitHub' },
+  { href: 'https://linkedin.com/in/muhammadoka', label: 'LinkedIn' },
+];
+
 export const cleanId = (id: string) => id.replace(/\.md$/, '');
 
 export const writeupPath = (entry: CollectionEntry<'writeups'>) =>
@@ -7,10 +12,8 @@ export const writeupPath = (entry: CollectionEntry<'writeups'>) =>
 
 export const tagPath = (tag: string) => `/writeups/tags/${tag}/`;
 
-export type CategoryIcon = 'Fingerprint' | 'Globe' | 'Binary' | 'Server';
-
 // Each category is a "line": a coloured route bullet with a letter.
-export const categories: Record<CategoryIcon, { name: string; key: string; letter: string }> = {
+export const categories = {
   Fingerprint: { name: 'Forensics', key: 'forensics', letter: 'F' },
   Globe: { name: 'Web', key: 'web', letter: 'W' },
   Binary: { name: 'Pwn', key: 'pwn', letter: 'P' },
@@ -63,7 +66,7 @@ export const competitionFacts = (body = '') => {
   };
   const rank = value('Rank');
   const [place, field] = rank?.split('/') ?? [];
-  return { place: place?.trim(), field: field?.trim(), team: value('Team Name') };
+  return { place, field, team: value('Team Name') };
 };
 
 // Every challenge, grouped by event (newest event first), as listed on the writeups page.
@@ -83,7 +86,6 @@ export const tagCounts = (all: CollectionEntry<'writeups'>[]) => {
 // The blank space Heros Bold leaves before each letter, in ems. It is a few pixels on big titles
 // and differs by letter, so titles are pulled left by it to start exactly on the margin.
 const bearings: [number, string][] = [
-  [0, 'TWfjtvwy'],
   [0.016, 'AJVXYZadeqsxz02345789'],
   [0.031, 'CGOQScgo6'],
   [0.047, 'bkmpu'],

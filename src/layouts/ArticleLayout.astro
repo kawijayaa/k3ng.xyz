@@ -1,13 +1,7 @@
 ---
-import { titleEdge } from '../lib/content';
+import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
-import { formatLongDate, tagPath } from '../lib/content';
-
-interface Heading {
-  depth: number;
-  slug: string;
-  text: string;
-}
+import { formatLongDate, tagPath, titleEdge } from '../lib/content';
 
 interface Props {
   title: string;
@@ -17,15 +11,15 @@ interface Props {
   showDescription?: boolean;
   image?: string;
   imageSize?: { width: number; height: number };
-  section?: string;
-  sectionHref?: string;
+  section: string;
+  sectionHref: string;
   date?: Date;
   endDate?: Date;
   minutes?: number;
   category?: { name: string; key: string; letter: string };
   tags?: string[];
   tableOfContents?: boolean;
-  headings?: Heading[];
+  headings: MarkdownHeading[];
 }
 
 const {
@@ -43,11 +37,11 @@ const {
   category,
   tags = [],
   tableOfContents = true,
-  headings = [],
+  headings,
 } = Astro.props;
 // The shallowest heading level on the page is the top of the contents, one level below it is nested.
 // If only one heading is at that level, it's a title over the rest, so start below it.
-const shallowest = (list: Heading[]) => Math.min(...list.map(({ depth }) => depth));
+const shallowest = (list: MarkdownHeading[]) => Math.min(...list.map(({ depth }) => depth));
 const first = shallowest(headings);
 const rest = headings.filter(({ depth }) => depth > first);
 const listed = rest.length > 1 && headings.length - rest.length === 1 ? rest : headings;
@@ -64,7 +58,7 @@ const hasToc = tableOfContents && toc.length > 1;
       {showDescription && description && <p class="article-lead">{description}</p>}
       {/* The spaces keep the search index from joining the last word of one item to the next. */}
       <div class="article-meta">
-        {section && (sectionHref ? <a class="meta-section" href={sectionHref} data-pagefind-meta="section">{section}</a> : <span class="meta-section" data-pagefind-meta="section">{section}</span>)}{' '}
+        <a class="meta-section" href={sectionHref} data-pagefind-meta="section">{section}</a>{' '}
         {date && (
           <time datetime={date.toISOString()}>{formatLongDate(date)}{endDate && ` – ${formatLongDate(endDate)}`}</time>
         )}{' '}

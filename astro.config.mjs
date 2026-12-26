@@ -12,11 +12,6 @@ import remarkAlertTitles from './src/lib/remark-alert-titles.mjs';
 export default defineConfig({
   site: 'https://k3ng.xyz',
   integrations: [sitemap({ filter: (page) => !page.endsWith('/search/') }), headers()],
-  vite: {
-    build: {
-      chunkSizeWarningLimit: 550,
-    },
-  },
   markdown: {
     processor: unified({
       remarkPlugins: [remarkContentImages, remarkHeadingLevels, remarkAchievements, [remarkAlert, { tagName: 'blockquote' }], remarkAlertTitles],

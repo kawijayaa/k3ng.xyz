@@ -1,5 +1,4 @@
 ---
-
 title: How to Pass the Hack The Box Certified Defensive Security Analyst Exam (as a CTF Player)
 date: 2026-09-27
 thumbnail: /images/htb_cdsa_review/thumbnail.jpg

@@ -16,7 +16,7 @@ export default function headers() {
         for (const page of pages) {
           const html = await readFile(join(root, page), 'utf8');
           for (const [, attributes, code] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
-            if (/\bsrc=|application\/ld\+json/.test(attributes)) continue;
+            if (/\bsrc=/.test(attributes)) continue;
             hashes.add(`'sha256-${createHash('sha256').update(code).digest('base64')}'`);
           }
         }

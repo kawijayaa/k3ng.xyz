@@ -1,5 +1,5 @@
 ---
-// Page-level motion: transitions, scroll reveals and split-flap numbers.
+// Page-level motion: transitions, the stamped full stop, reading progress and split-flap numbers.
 // Small hover/underline motion lives in global.css. Everything is off under prefers-reduced-motion.
 ---
 
@@ -39,7 +39,7 @@
     body:has(.article.cat-web) { --bar: var(--cat-web); }
     body:has(.article.cat-pwn) { --bar: var(--cat-pwn); }
     body:has(.article.cat-boot2root) { --bar: var(--cat-boot2root); }
-    @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    @keyframes progress { to { transform: scaleX(1); } }
   }
 
   /* 4. Split-flap digits (see script): fixed width so the line doesn't jitter. */
@@ -59,7 +59,7 @@
     // 2. Wrap the trailing full stop of big titles.
     document.querySelectorAll('.page-title').forEach((title) => {
       const node = title.lastChild;
-      if (node?.nodeType === 3 && node.textContent.endsWith('.')) {
+      if (node.textContent.endsWith('.')) {
         node.textContent = node.textContent.slice(0, -1);
         const stop = document.createElement('span');
         stop.className = 'title-stop';
@@ -90,14 +90,13 @@
           span.className = 'flap';
           span.textContent = char;
           fragment.append(span);
-          const target = char;
           const flips = 6 + Math.floor(delay / 2);
           let count = 0;
           pending++;
           setTimeout(() => {
             const timer = setInterval(() => {
               count++;
-              span.textContent = count >= flips ? target : String(Math.floor(Math.random() * 10));
+              span.textContent = count >= flips ? char : String(Math.floor(Math.random() * 10));
               if (count >= flips) { clearInterval(timer); settle(); }
             }, 45);
           }, delay * 30);
@@ -107,8 +106,6 @@
       }
     };
 
-    // 4. Run split-flaps as elements scroll into view.
-    const flaps = new Set(document.querySelectorAll('.archive-head h2, .archive-year h3, .entry-place'));
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         const passed = entry.boundingClientRect.bottom < 0;
@@ -117,6 +114,6 @@
         observer.unobserve(entry.target);
       }
     }, { rootMargin: '0px 0px -15% 0px' });
-    flaps.forEach((element) => observer.observe(element));
+    document.querySelectorAll('.archive-head h2, .archive-year h3, .entry-place').forEach((element) => observer.observe(element));
   })();
 </script>

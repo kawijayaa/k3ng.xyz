@@ -11,8 +11,6 @@ const colours = {
   route: '#c3a3f5',
   field: '#6d45b3',
   fieldText: '#f6f2ff',
-  sign: '#000',
-  signText: '#fff',
 };
 
 // The site's font: TeX Gyre Heros (unmodified files in src/fonts).
@@ -37,7 +35,7 @@ const titleSize = (title: string) => (title.length > 60 ? 64 : title.length > 34
 export interface Card {
   title: string;
   // Small line above the title, e.g. the event a challenge belongs to.
-  kicker?: string;
+  kicker: string;
   // Route bullet for a challenge's category.
   bullet?: { letter: string; name: string; colour: string };
   // Text at the bottom right, e.g. an event's dates.
@@ -58,7 +56,7 @@ const card = ({ title, kicker, bullet, note }: Card) =>
       ),
       box(
         { flexDirection: 'column', flexGrow: 1, justifyContent: 'center' },
-        kicker && box({ fontSize: 30, fontWeight: 700, color: colours.muted, marginBottom: 20 }, kicker),
+        box({ fontSize: 30, fontWeight: 700, color: colours.muted, marginBottom: 20 }, kicker),
         box({ fontSize: titleSize(title), fontWeight: 700, lineHeight: 1.02, letterSpacing: -titleSize(title) * 0.04 }, title),
       ),
       // A stretch of line ending at this stop, and the category or note.
@@ -89,7 +87,7 @@ const siteCard = () =>
     box({ padding: '16px 72px 36px', fontSize: 250, fontWeight: 700, lineHeight: 1.1, letterSpacing: -12 }, 'k3ng.'),
     box(
       { flexGrow: 1, flexDirection: 'column', justifyContent: 'center', padding: '0 72px', color: colours.fieldText, background: colours.field, fontSize: 46, fontWeight: 700, lineHeight: 1.15, letterSpacing: -1 },
-      box({}, 'Forensics enjoyer.'),
+      'Forensics enjoyer.',
     ),
   );
 

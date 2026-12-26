@@ -5,8 +5,8 @@ const find = (node, tag) => (node.children ?? []).flatMap((child) => (child.tagN
 
 export default function rehypeTableScroll() {
   const walk = (node) => {
-    node.children = node.children?.map((child) => {
-      if (child.type !== 'element' || child.tagName !== 'table') {
+    node.children = node.children.map((child) => {
+      if (child.tagName !== 'table') {
         if (child.children) walk(child);
         return child;
       }

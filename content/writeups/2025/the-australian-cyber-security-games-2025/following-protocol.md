@@ -100,7 +100,6 @@ volumes:
 networks:
   ctfnet:
     driver: bridge
-
 ```
 
 #### Redis service

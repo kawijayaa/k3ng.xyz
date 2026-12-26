@@ -86,7 +86,6 @@ for file in sorted(os.listdir("./dumps"), key=natural_keys):
 final = ''.join([chr(int(''.join(c), 16)) for c in zip(res[0::2],res[1::2])]) 
 
 print(re.findall(r"CJ{.*}", final)[0])
-
 ```
 
 ***

@@ -11,9 +11,8 @@ interface Props {
   description?: string;
   image?: string;
   imageSize?: { width: number; height: number };
-  // Publication date; makes the page an article for link previews.
+  // The date of a post or event; makes the page an article for link previews.
   published?: Date;
-  // Keep the page out of search engines.
   noindex?: boolean;
 }
 
@@ -55,7 +54,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={summary} />
     <meta property="og:type" content={published ? 'article' : 'website'} />
     {published && <meta property="article:published_time" content={published.toISOString()} />}
-    <meta property="og:image" content={new URL(image, Astro.site ?? Astro.url).href} />
+    <meta property="og:image" content={new URL(image, Astro.site).href} />
     <meta property="og:image:width" content={String(imageSize.width)} />
     <meta property="og:image:height" content={String(imageSize.height)} />
     <meta property="og:image:alt" content={title ?? 'k3ng.'} />
