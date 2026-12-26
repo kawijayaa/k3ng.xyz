@@ -14,20 +14,15 @@ const colours = {
 };
 
 // The site's font: TeX Gyre Heros (unmodified files in src/fonts).
-const fontFile = (weight: number) =>
-  readFile(join(process.cwd(), `src/fonts/texgyreheros-${weight === 700 ? 'bold' : 'regular'}.otf`));
-let fonts: Promise<{ name: string; data: Buffer; weight: 400 | 700; style: 'normal' }[]> | undefined;
-const loadFonts = () =>
-  (fonts ??= Promise.all([
-    fontFile(400).then((data) => ({ name: 'Heros', data, weight: 400 as const, style: 'normal' as const })),
-    fontFile(700).then((data) => ({ name: 'Heros', data, weight: 700 as const, style: 'normal' as const })),
-  ]));
+const font = async (file: string, weight: 400 | 700) =>
+  ({ name: 'Heros', data: await readFile(join(process.cwd(), `src/fonts/texgyreheros-${file}.otf`)), weight, style: 'normal' as const });
+const fonts = await Promise.all([font('regular', 400), font('bold', 700)]);
 
-type Child = Element | string | false | undefined;
+type Child = Element | string | undefined;
 type Element = { type: string; props: { style: Record<string, unknown>; children?: Child | Child[] } };
 const box = (style: Record<string, unknown>, ...children: Child[]): Element => ({
   type: 'div',
-  props: { style: { display: 'flex', ...style }, children: children.filter((child) => child !== false && child !== undefined) },
+  props: { style: { display: 'flex', ...style }, children },
 });
 
 const titleSize = (title: string) => (title.length > 60 ? 64 : title.length > 34 ? 78 : 96);
@@ -37,7 +32,7 @@ export interface Card {
   // Small line above the title, e.g. the event a challenge belongs to.
   kicker: string;
   // Route bullet for a challenge's category.
-  bullet?: { letter: string; name: string; colour: string };
+  bullet?: { letter: string; name: string; colour: string; ink: string };
   // Text at the bottom right, e.g. an event's dates.
   note?: string;
 }
@@ -70,7 +65,7 @@ const card = ({ title, kicker, bullet, note }: Card) =>
           box(
             { alignItems: 'center', fontSize: 30 },
             box(
-              { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginRight: 14, color: bullet.letter === 'W' ? '#000' : '#fff', background: bullet.colour, fontSize: 24, fontWeight: 700 },
+              { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', marginRight: 14, color: bullet.ink, background: bullet.colour, fontSize: 24, fontWeight: 700 },
               bullet.letter,
             ),
             bullet.name,
@@ -95,7 +90,7 @@ export const renderCard = async (input: Card | 'site') => {
   const svg = await satori((input === 'site' ? siteCard() : card(input)) as never, {
     width: 1200,
     height: 630,
-    fonts: await loadFonts(),
+    fonts,
   });
   return new Resvg(svg).render().asPng();
 };

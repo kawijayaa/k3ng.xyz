@@ -1,11 +1,11 @@
 ---
 import { titleEdge } from '../lib/content';
-import { getCollection, render } from 'astro:content';
+import { getEntry, render } from 'astro:content';
 import { Image } from 'astro:assets';
 import profile from '../assets/profile.png';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const entry = (await getCollection('pages')).find((item) => item.id.replace(/\.md$/, '') === 'about');
+const entry = await getEntry('pages', 'about');
 if (!entry) throw new Error('Missing content/pages/about.md');
 const { Content } = await render(entry);
 ---

@@ -11,7 +11,7 @@ const tags = tagCounts(await getCollection('writeups')).slice(0, 10);
     <h1 class="page-title" style={titleEdge('Search.')}>Search.</h1>
     <form class="search-form" role="search" action="/search/">
       <label class="visually-hidden" for="search-input">Search posts and writeups</label>
-      <input id="search-input" class="search-input" type="search" name="q" placeholder="Volatility, sqli, splunk…" autocomplete="off" spellcheck="false" />
+      <input id="search-input" class="search-input" type="search" name="q" placeholder="Volatility, sqli, splunk…" autocomplete="off" spellcheck="false" autofocus />
     </form>
     <p class="search-status" aria-live="polite"></p>
     <nav class="search-tags" aria-label="Common tags">
@@ -118,5 +118,4 @@ const tags = tagCounts(await getCollection('writeups')).slice(0, 10);
   input.addEventListener('input', () => search(input.value));
   input.value = new URLSearchParams(location.search).get('q') ?? '';
   if (input.value) search(input.value);
-  input.focus();
 </script>

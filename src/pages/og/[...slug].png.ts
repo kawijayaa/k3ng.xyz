@@ -1,24 +1,13 @@
 import type { APIRoute } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { categories, cleanId, formatLongDate, writeupPath } from '../../lib/content';
+import { categories, competitionsOf, eventOf, formatLongDate, writeupPath } from '../../lib/content';
 import { renderCard, type Card } from '../../lib/og';
-
-const categoryColours: Record<string, string> = {
-  forensics: '#2f66e0',
-  web: '#f39a1e',
-  pwn: '#d0322a',
-  boot2root: '#00803a',
-};
 
 export async function getStaticPaths() {
   const all = await getCollection('writeups');
-  const competitions = all.filter((item) => cleanId(item.id).endsWith('/index'));
-  const eventOf = (entry: CollectionEntry<'writeups'>) => {
-    const parent = cleanId(entry.id).split('/').slice(0, -1).join('/');
-    return competitions.find((item) => cleanId(item.id) === `${parent}/index`);
-  };
+  const competitions = competitionsOf(all);
   const writeupCard = (entry: CollectionEntry<'writeups'>): Card => {
-    if (cleanId(entry.id).endsWith('/index')) {
+    if (entry.id.endsWith('/index')) {
       const { date, endDate } = entry.data;
       return {
         title: entry.data.title,
@@ -26,11 +15,12 @@ export async function getStaticPaths() {
         note: date && `${formatLongDate(date)}${endDate ? ` – ${formatLongDate(endDate)}` : ''}`,
       };
     }
-    const category = categories[entry.data.icon ?? 'Fingerprint'];
+    if (!entry.data.icon) throw new Error(`${entry.id} has no icon`);
+    const category = categories[entry.data.icon];
     return {
       title: entry.data.title,
-      kicker: eventOf(entry)?.data.title ?? 'Writeups',
-      bullet: { letter: category.letter, name: category.name, colour: categoryColours[category.key] },
+      kicker: eventOf(competitions, entry)?.data.title ?? 'Writeups',
+      bullet: category,
     };
   };
   return [

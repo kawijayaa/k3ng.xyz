@@ -3,18 +3,14 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WriteupRows from '../../components/WriteupRows.astro';
 import CategoryKey from '../../components/CategoryKey.astro';
-import { challengesOf as challengesOfAll, cleanId, titleEdge } from '../../lib/content';
+import { challengesByEvent, challengesOf, competitionsOf, titleEdge } from '../../lib/content';
 
 const all = await getCollection('writeups');
-
-const competitions = all
-  .filter((item) => cleanId(item.id).endsWith('/index'))
-  .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0));
-const challengesOf = (competition: (typeof competitions)[number]) => challengesOfAll(all, competition);
+const competitions = competitionsOf(all);
 const competitionYear = (item: (typeof competitions)[number]) =>
-  String(item.data.date?.getUTCFullYear() ?? cleanId(item.id).split('/')[0]);
+  String(item.data.date?.getUTCFullYear() ?? item.id.split('/')[0]);
 const years = [...new Set(competitions.map(competitionYear))].sort((a, b) => b.localeCompare(a));
-const total = competitions.reduce((count, competition) => count + challengesOf(competition).length, 0);
+const total = challengesByEvent(all).length;
 ---
 
 <BaseLayout title="Writeups" description={`${total} CTF challenge writeups from ${competitions.length} events: forensics, web, pwn and boot2root.`}>
@@ -28,10 +24,10 @@ const total = competitions.reduce((count, competition) => count + challengesOf(c
       <span>Date</span><span>Event</span><span></span><span>Challenge</span><span>Category</span>
     </div>
     {years.map((year) => (
-      <section class="archive-year" aria-label={year}>
+      <section class="archive-year">
         <h3>{year}</h3>
         <WriteupRows
-          entries={competitions.filter((item) => competitionYear(item) === year).flatMap(challengesOf)}
+          entries={competitions.filter((item) => competitionYear(item) === year).flatMap((item) => challengesOf(all, item))}
           competitions={competitions}
         />
       </section>

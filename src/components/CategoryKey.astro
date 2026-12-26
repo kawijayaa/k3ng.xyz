@@ -49,12 +49,12 @@ import { categories } from '../lib/content';
       // Redraw the lines over the rows that are left.
       const shown = rows.filter((row) => !row.hidden);
       shown.forEach((row, index) => {
-        const first = shown[index - 1]?.dataset.event !== row.dataset.event;
+        const first = shown[index - 1]?.dataset.eventHref !== row.dataset.eventHref;
         row.classList.toggle('first', first);
         row.classList.toggle('cont', !first);
-        row.classList.toggle('last', shown[index + 1]?.dataset.event !== row.dataset.event);
+        row.classList.toggle('last', shown[index + 1]?.dataset.eventHref !== row.dataset.eventHref);
         setEvent(row, first);
-        events.add(row.dataset.event ?? '');
+        events.add(row.dataset.eventHref ?? '');
       });
       challenges += shown.length;
       const year = list.closest<HTMLElement>('.archive-year');

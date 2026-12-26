@@ -5,26 +5,24 @@ export const socials = [
   { href: 'https://linkedin.com/in/muhammadoka', label: 'LinkedIn' },
 ];
 
-export const cleanId = (id: string) => id.replace(/\.md$/, '');
-
 export const writeupPath = (entry: CollectionEntry<'writeups'>) =>
-  `/writeups/${cleanId(entry.id).replace(/\/index$/, '')}/`;
+  `/writeups/${entry.id.replace(/\/index$/, '')}/`;
 
 export const tagPath = (tag: string) => `/writeups/tags/${tag}/`;
 
 // Each category is a "line": a coloured route bullet with a letter.
 export const categories = {
-  Fingerprint: { name: 'Forensics', key: 'forensics', letter: 'F' },
-  Globe: { name: 'Web', key: 'web', letter: 'W' },
-  Binary: { name: 'Pwn', key: 'pwn', letter: 'P' },
-  Server: { name: 'Boot2Root', key: 'boot2root', letter: 'B' },
+  Fingerprint: { name: 'Forensics', key: 'forensics', letter: 'F', colour: '#2f66e0', ink: '#fff' },
+  Globe: { name: 'Web', key: 'web', letter: 'W', colour: '#f39a1e', ink: '#000' },
+  Binary: { name: 'Pwn', key: 'pwn', letter: 'P', colour: '#d0322a', ink: '#fff' },
+  Server: { name: 'Boot2Root', key: 'boot2root', letter: 'B', colour: '#00803a', ink: '#fff' },
 };
 
 // Challenges of one competition, in the order they appear everywhere.
 export const challengesOf = (all: CollectionEntry<'writeups'>[], competition: CollectionEntry<'writeups'>) => {
-  const parent = cleanId(competition.id).replace(/\/index$/, '');
+  const parent = competition.id.replace(/\/index$/, '');
   return all
-    .filter((item) => item.data.icon && cleanId(item.id).startsWith(`${parent}/`))
+    .filter((item) => item.data.icon && item.id.startsWith(`${parent}/`))
     .sort((a, b) => a.data.title.localeCompare(b.data.title));
 };
 
@@ -69,12 +67,18 @@ export const competitionFacts = (body = '') => {
   return { place, field, team: value('Team Name') };
 };
 
+// Competition pages, newest first.
+export const competitionsOf = (all: CollectionEntry<'writeups'>[]) =>
+  all.filter((item) => item.id.endsWith('/index'))
+    .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0));
+
+// The competition an entry belongs to; a competition's own page belongs to itself.
+export const eventOf = (competitions: CollectionEntry<'writeups'>[], entry: CollectionEntry<'writeups'>) =>
+  competitions.find((item) => entry.id.startsWith(item.id.replace(/index$/, '')));
+
 // Every challenge, grouped by event (newest event first), as listed on the writeups page.
 export const challengesByEvent = (all: CollectionEntry<'writeups'>[]) =>
-  all
-    .filter((item) => cleanId(item.id).endsWith('/index'))
-    .sort((a, b) => (b.data.date?.getTime() ?? 0) - (a.data.date?.getTime() ?? 0))
-    .flatMap((competition) => challengesOf(all, competition));
+  competitionsOf(all).flatMap((competition) => challengesOf(all, competition));
 
 // Tags with how many challenges use them, most used first.
 export const tagCounts = (all: CollectionEntry<'writeups'>[]) => {

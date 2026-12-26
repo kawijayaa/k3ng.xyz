@@ -1,8 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
-import { cleanId, formatShortDate } from '../lib/content';
-import { contentImage } from '../lib/images';
+import { formatShortDate } from '../lib/content';
 
 interface Props {
   posts: CollectionEntry<'blog'>[];
@@ -11,7 +10,6 @@ interface Props {
 }
 
 const { posts, total } = Astro.props;
-const thumbnails = await Promise.all(posts.map((post) => contentImage(post.data.thumbnail)));
 // Posts are stops on one line, newest first; the ends are solid terminals.
 ---
 
@@ -19,7 +17,7 @@ const thumbnails = await Promise.all(posts.map((post) => contentImage(post.data.
   <ol class="post-list">
     {posts.map((post, index) => (
       <li>
-        <a class:list={['post-row', { first: index === 0, last: index === total - 1 }]} href={`/blog/${cleanId(post.id)}/`} data-preview={index}>
+        <a class:list={['post-row', { first: index === 0, last: index === total - 1 }]} href={`/blog/${post.id}/`}>
           <time datetime={post.data.date.toISOString()}>{formatShortDate(post.data.date)}</time>
           <span class="stop" aria-hidden="true"></span>
           <span class="post-title">{post.data.title}</span>
@@ -30,22 +28,17 @@ const thumbnails = await Promise.all(posts.map((post) => contentImage(post.data.
   {/* The thumbnail of the newest post, swapped for whichever post is hovered or focused. Lazy, so phones, where
       it isn't shown, never fetch it. */}
   <figure class="post-preview" aria-hidden="true">
-    {thumbnails.map((thumbnail, index) => (
-      <Image class:list={{ shown: index === 0 }} src={thumbnail} widths={[300, 600]} sizes="300px" width={600} alt="" loading="lazy" />
+    {posts.map((post, index) => (
+      <Image class:list={{ shown: index === 0 }} src={post.data.thumbnail} widths={[300, 600]} sizes="300px" width={600} alt="" loading="lazy" />
     ))}
   </figure>
 </div>
 
 <script>
-  for (const wrap of document.querySelectorAll('.post-list-wrap')) {
-    const images = [...wrap.querySelectorAll('.post-preview img')];
-    const show = (event: Event) => {
-      const index = Number((event.currentTarget as HTMLElement).dataset.preview);
-      images.forEach((image, position) => image.classList.toggle('shown', position === index));
-    };
-    for (const row of wrap.querySelectorAll<HTMLElement>('.post-row')) {
-      row.addEventListener('mouseenter', show);
-      row.addEventListener('focus', show);
-    }
-  }
+  const images = document.querySelectorAll('.post-preview img');
+  document.querySelectorAll('.post-row').forEach((row, index) => {
+    const show = () => images.forEach((image, position) => image.classList.toggle('shown', position === index));
+    row.addEventListener('mouseenter', show);
+    row.addEventListener('focus', show);
+  });
 </script>

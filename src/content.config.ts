@@ -6,10 +6,10 @@ const preservePath = ({ entry }: { entry: string }) => entry.replace(/\.md$/, ''
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './content/blog', generateId: preservePath }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     date: z.coerce.date(),
-    thumbnail: z.string(),
+    thumbnail: z.preprocess((path) => `/src/assets${path}`, image()),
     description: z.string().optional(),
   }),
 });

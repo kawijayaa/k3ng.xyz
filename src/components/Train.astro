@@ -70,10 +70,8 @@ const cab = ({ height: h, nose: w }: Car) => {
 
 const wide: Car = { panel: 512, windows: 2, gap: 26, door: 124, height: 250, nose: 190 };
 const small: Car = { panel: 212, windows: 1, gap: 14, door: 96, height: 232, nose: 118 };
-const drawings = [
-  ...stretch(wide, 26).map(([name, url]) => `--${name}: ${url}`),
-  ...stretch(small, 8).map(([name, url]) => `--${name}-small: ${url}`),
-].join('; ');
+const smallLayers = stretch(small, 8);
+const layers = stretch(wide, 26).map(([name, url], index) => [name, `--wide: ${url}; --small: ${smallLayers[index][1]}`]);
 ---
 
 <section class="hero" aria-labelledby="intro-title">
@@ -85,9 +83,9 @@ const drawings = [
       </filter>
     ))}
   </svg>
-  <div class="wrap car" style={drawings}>
+  <div class="wrap car">
     <div class="car-layers" aria-hidden="true">
-      {['inside', 'left', 'right', 'shell', 'blur'].map((name) => <i class={`layer-${name}`}></i>)}
+      {layers.map(([name, drawings]) => <i class={`layer-${name}`} style={drawings}></i>)}
     </div>
     <div class="car-cab" aria-hidden="true">
       {[wide, small].map((size) => (

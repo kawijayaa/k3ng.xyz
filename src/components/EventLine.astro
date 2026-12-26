@@ -14,7 +14,7 @@ const { title, href, stops } = Astro.props;
   <ol>
     {stops.map((stop) => (
       <li class:list={{ here: stop.here }}>
-        <i aria-hidden="true"></i>
+        <i></i>
         {stop.here ? (
           <span aria-current="page">{stop.title}<small>You are here</small></span>
         ) : (

@@ -5,18 +5,17 @@
 
 <style is:global>
   /* 1. Page transitions: crossfade between pages; the header stays put. */
-  @view-transition { navigation: auto; }
+  @media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
   .site-header { view-transition-name: site-header; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
 
   /* 2. The full stop on big titles is stamped in after the word. */
-  .title-stop { display: inline-block; }
-  .motion .title-stop { animation: stamp 260ms 380ms cubic-bezier(.2, 1.6, .4, 1) both; }
+  .title-stop { display: inline-block; animation: stamp 260ms 380ms cubic-bezier(.2, 1.6, .4, 1) both; }
   @keyframes stamp { from { opacity: 0; transform: scale(1.8); } }
 
   /* 3. Reading progress on posts and writeups (browsers with scroll-driven animations). */
   @supports (animation-timeline: scroll()) {
-    body:has(.article .prose)::before {
+    .article::before {
       content: '';
       position: fixed;
       z-index: 60;
@@ -24,7 +23,7 @@
       left: 0;
       width: 100%;
       height: 4px;
-      background: var(--bar, var(--accent));
+      background: var(--route);
       transform-origin: 0 50%;
       /* Empty on pages too short to scroll, where the timeline never runs. */
       transform: scaleX(0);
@@ -34,27 +33,16 @@
       animation-fill-mode: both;
       animation-timeline: scroll(root);
     }
-    /* On a challenge, in the colour of its line. */
-    body:has(.article.cat-forensics) { --bar: var(--cat-forensics); }
-    body:has(.article.cat-web) { --bar: var(--cat-web); }
-    body:has(.article.cat-pwn) { --bar: var(--cat-pwn); }
-    body:has(.article.cat-boot2root) { --bar: var(--cat-boot2root); }
     @keyframes progress { to { transform: scaleX(1); } }
   }
 
   /* 4. Split-flap digits (see script): fixed width so the line doesn't jitter. */
   .flap { display: inline-block; min-width: .62em; text-align: center; }
-
-  @media (prefers-reduced-motion: reduce) {
-    @view-transition { navigation: none; }
-  }
 </style>
 
 <script is:inline>
   (() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const root = document.documentElement;
-    root.classList.add('motion');
 
     // 2. Wrap the trailing full stop of big titles.
     document.querySelectorAll('.page-title').forEach((title) => {
@@ -70,9 +58,7 @@
 
     // 4. Split-flap: digits cycle briefly before settling, like a departure board.
     const flap = (element) => {
-      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-      const nodes = [];
-      while (walker.nextNode()) nodes.push(walker.currentNode);
+      if (!/\d/.test(element.textContent)) return;
       let delay = 0;
       let pending = 0;
       const settle = () => {
@@ -81,29 +67,24 @@
         element.querySelectorAll('.flap').forEach((span) => span.replaceWith(span.textContent));
         element.normalize();
       };
-      for (const node of nodes) {
-        if (!/\d/.test(node.textContent)) continue;
-        const fragment = document.createDocumentFragment();
-        for (const char of node.textContent) {
-          if (!/\d/.test(char)) { fragment.append(char); continue; }
-          const span = document.createElement('span');
-          span.className = 'flap';
-          span.textContent = char;
-          fragment.append(span);
-          const flips = 6 + Math.floor(delay / 2);
-          let count = 0;
-          pending++;
-          setTimeout(() => {
-            const timer = setInterval(() => {
-              count++;
-              span.textContent = count >= flips ? char : String(Math.floor(Math.random() * 10));
-              if (count >= flips) { clearInterval(timer); settle(); }
-            }, 45);
-          }, delay * 30);
-          delay++;
-        }
-        node.replaceWith(fragment);
-      }
+      element.replaceChildren(...[...element.textContent].map((char) => {
+        if (!/\d/.test(char)) return char;
+        const span = document.createElement('span');
+        span.className = 'flap';
+        span.textContent = char;
+        const flips = 6 + Math.floor(delay / 2);
+        let count = 0;
+        pending++;
+        setTimeout(() => {
+          const timer = setInterval(() => {
+            count++;
+            span.textContent = count >= flips ? char : String(Math.floor(Math.random() * 10));
+            if (count >= flips) { clearInterval(timer); settle(); }
+          }, 45);
+        }, delay * 30);
+        delay++;
+        return span;
+      }));
     };
 
     const observer = new IntersectionObserver((entries) => {

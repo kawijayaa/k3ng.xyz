@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import WriteupRows from '../../../components/WriteupRows.astro';
-import { challengesByEvent, cleanId, tagCounts } from '../../../lib/content';
+import { challengesByEvent, competitionsOf, tagCounts } from '../../../lib/content';
 
 export async function getStaticPaths() {
   const all = await getCollection('writeups');
@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 
 const { tag } = Astro.params;
 const all = await getCollection('writeups');
-const competitions = all.filter((item) => cleanId(item.id).endsWith('/index'));
+const competitions = competitionsOf(all);
 const entries = challengesByEvent(all).filter((item) => item.data.tags?.includes(tag));
 ---
 

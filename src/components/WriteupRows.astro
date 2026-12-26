@@ -1,6 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { categories, cleanId, formatShortDate, tagPath, writeupPath } from '../lib/content';
+import { categories, eventOf, formatShortDate, tagPath, writeupPath } from '../lib/content';
 
 interface Props {
   entries: CollectionEntry<'writeups'>[];
@@ -10,14 +10,10 @@ interface Props {
 }
 
 const { entries, competitions, showEvent = true } = Astro.props;
-const competitionFor = (entry: CollectionEntry<'writeups'>) => {
-  const parent = cleanId(entry.id).split('/').slice(0, -1).join('/');
-  return competitions.find((item) => cleanId(item.id) === `${parent}/index`);
-};
 
 // Each event is drawn as a line, its challenges as stops. Neighbouring rows from
 // the same event share the line; the event name and date only show on the first.
-const rows = entries.map((entry) => ({ entry, competition: competitionFor(entry) }));
+const rows = entries.map((entry) => ({ entry, competition: eventOf(competitions, entry) }));
 const stopClass = (index: number) => {
   const same = (other?: (typeof rows)[number]) => other?.competition === rows[index].competition;
   const first = !same(rows[index - 1]);
@@ -28,7 +24,7 @@ const stopClass = (index: number) => {
 
 <div class:list={['writeup-rows', !showEvent && 'without-event']}>
   {rows.map(({ entry, competition }, index) => {
-    const category = categories[entry.data.icon ?? 'Fingerprint'];
+    const category = categories[entry.data.icon!];
     const classes = stopClass(index);
     return (
       // The challenge link stretches over the whole row; the event name on an
@@ -36,7 +32,6 @@ const stopClass = (index: number) => {
       <div
         class:list={['writeup-row', ...classes]}
         data-cat={category.key}
-        data-event={competition ? cleanId(competition.id) : ''}
         data-event-href={competition ? writeupPath(competition) : ''}
       >
         {showEvent && (

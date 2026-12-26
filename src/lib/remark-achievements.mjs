@@ -17,14 +17,6 @@ function element(tag, className, children, extra = {}) {
   };
 }
 
-function inline(tag, className, value) {
-  return {
-    type: 'emphasis',
-    data: { hName: tag, hProperties: { className } },
-    children: [{ type: 'text', value }],
-  };
-}
-
 function parseHeading(heading) {
   const parts = text(heading).split(' · ').map((part) => part.trim());
   const name = parts[0];
@@ -37,7 +29,7 @@ function parseHeading(heading) {
   return { name, rank, date };
 }
 
-function placing(rank) {
+export function placing(rank) {
   if (/winner/i.test(rank)) return { mark: '1', medal: 'gold' };
   const place = rank.match(/(\d+)(st|nd|rd|th)/i);
   if (place) return { mark: place[1], medal: { 1: 'gold', 2: 'silver', 3: 'bronze' }[place[1]] ?? 'none' };
@@ -50,7 +42,7 @@ function experienceEntry(heading, body) {
   const since = text({ children: body }).match(/since (20\d{2})/i);
   const when = date.match(YEAR)?.[1] ?? (since ? `${since[1]}–` : name.match(YEAR)?.[1] ?? '');
   return element('section', 'profile-entry experience-entry', [
-    inline('span', 'entry-year', when),
+    element('span', 'entry-year', [{ type: 'text', value: when }]),
     heading,
     element('div', 'entry-body', body),
   ]);
@@ -61,9 +53,9 @@ function achievementEntry(heading, body) {
   const { mark, medal } = placing(rank);
   return element('section', `profile-entry award-entry award-${medal}`, [
     element('span', 'entry-place', [{ type: 'text', value: mark }], { ariaHidden: 'true' }),
-    element('div', 'entry-head', [heading, inline('span', 'entry-rank', rank)]),
+    element('div', 'entry-head', [heading, element('span', 'entry-rank', [{ type: 'text', value: rank }])]),
     element('div', 'entry-body', body),
-    inline('span', 'entry-date', date || name.match(YEAR)?.[1] || ''),
+    element('span', 'entry-date', [{ type: 'text', value: date || name.match(YEAR)?.[1] || '' }]),
   ]);
 }
 

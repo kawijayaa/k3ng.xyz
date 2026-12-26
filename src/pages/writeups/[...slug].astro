@@ -4,22 +4,21 @@ import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import WriteupRows from '../../components/WriteupRows.astro';
 import NextStop from '../../components/NextStop.astro';
 import EventLine from '../../components/EventLine.astro';
-import { categories, challengesOf, cleanId, competitionFacts, readingTime, writeupPath } from '../../lib/content';
+import { categories, challengesOf, competitionFacts, competitionsOf, eventOf, readingTime, writeupPath } from '../../lib/content';
 
 export async function getStaticPaths() {
   return (await getCollection('writeups')).map((entry) => ({
-    params: { slug: cleanId(entry.id).replace(/\/index$/, '') },
+    params: { slug: entry.id.replace(/\/index$/, '') },
     props: { entry },
   }));
 }
 
 const { entry } = Astro.props;
 const all = await getCollection('writeups');
-const id = cleanId(entry.id);
-const isCompetition = id.endsWith('/index');
-const competitions = all.filter((item) => cleanId(item.id).endsWith('/index'));
+const isCompetition = entry.id.endsWith('/index');
+const competitions = competitionsOf(all);
 const children = isCompetition ? challengesOf(all, entry) : [];
-const competition = competitions.find((item) => id.startsWith(`${cleanId(item.id).replace(/\/index$/, '')}/`));
+const competition = eventOf(competitions, entry);
 // On a challenge page: the other challenges of the same event, for "next stop" and the line.
 const siblings = !isCompetition && competition ? challengesOf(all, competition) : [];
 const position = siblings.findIndex((item) => item.id === entry.id);
@@ -41,7 +40,7 @@ const hasFacts = Boolean(facts.place || facts.team);
   image={`/og${writeupPath(entry).slice(0, -1)}.png`}
   section={isCompetition ? 'Writeups' : competition?.data.title ?? 'Writeups'}
   sectionHref={isCompetition || !competition ? '/writeups/' : writeupPath(competition)}
-  date={isCompetition ? entry.data.date : competition?.data.date}
+  date={competition?.data.date}
   endDate={isCompetition ? entry.data.endDate : undefined}
   minutes={isCompetition ? undefined : readingTime(entry.body)}
   category={entry.data.icon ? categories[entry.data.icon] : undefined}
@@ -66,7 +65,7 @@ const hasFacts = Boolean(facts.place || facts.team);
     </dl>
   )}
   <Content />
-  {isCompetition && children.length > 0 && (
+  {children.length > 0 && (
     <section class="challenge-list" slot="after" data-pagefind-ignore>
       <div class="archive-head sign">
         <h2>{children.length} {children.length === 1 ? 'challenge' : 'challenges'}</h2>
